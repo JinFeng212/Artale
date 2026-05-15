@@ -1,0 +1,249 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="network">
+      <UniqueIdentifier>{c0e1c552-227f-42c5-914a-a3594d9b1858}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="common">
+      <UniqueIdentifier>{bd1db0c0-a9f7-4ef2-a7f8-c6bf77fa5413}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CommonUI">
+      <UniqueIdentifier>{4e450321-e769-4deb-9889-1673876884e2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CommonUI\CGridListCtrlEx">
+      <UniqueIdentifier>{ab5ad889-61e6-4164-ba82-062429b740c2}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ManageUI.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ManageUIDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="stdafx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="targetver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\network\MClientSocket.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\network\MPacketParser.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\network\MProtocal.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\network\MServerSocket.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="ClientInfo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="EmulatorInfo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\Wave.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnManager.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnManagerProfile.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTrait.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitCombo.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitDateTime.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitEdit.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitImage.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitText.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitVisitor.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlEx.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlGroups.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTrait.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitText.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitVisitor.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitXP.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\EasyListCtrl.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\ViewConfigSection.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="PcInfoDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="EmulInfoDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\BaseVariable.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AutoEngine\jni\global\config.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="PopupDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\dbg.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\globalvariable.h">
+      <Filter>common</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ManageUI.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ManageUIDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="stdafx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\network\MClientSocket.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\network\MPacketParser.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\network\MProtocal.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\network\MServerSocket.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="ClientInfo.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="EmulatorInfo.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\Wave.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnManagerProfile.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitCombo.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitDateTime.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitEdit.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitImage.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitText.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlEx.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlGroups.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitText.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitXP.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\EasyListCtrl.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\ViewConfigSection.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="PcInfoDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="EmulInfoDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\BaseVariable.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="PopupDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\dbg.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\globalvariable.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="ManageUI.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="res\ManageUI.rc2">
+      <Filter>Resource Files</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\ManageUI.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="..\AutoUI\res\OffImg.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="..\AutoUI\res\OnImg.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
+</Project>

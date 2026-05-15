@@ -1,0 +1,60 @@
+BOOL CAutoUIDlg::SendGameInfo2Manager()
+{
+	_VM_BEGIN_("SendGameInfo2Manager");
+
+	BOOL bSuccess = FALSE;
+	if (m_stSettingInfo.nAccountCount > 0 && m_pManagerRequest->IsValid() == TRUE)
+	{
+		CharacSlotData* aryEmulInfo = new CharacSlotData[m_stSettingInfo.nAccountCount];
+		memset(aryEmulInfo, 0, sizeof(CharacSlotData) * m_stSettingInfo.nAccountCount);
+
+		bSuccess = TRUE;
+		int nUseCount = 0;
+		for (int i = 0; i < m_stSettingInfo.nAccountCount; i++)
+		{
+			PACCOUNT_INFO pAccountInfo = GetAccountInfo(i);
+			if (pAccountInfo->bUse == FALSE)
+				continue;
+
+			PCLIENT_INFO pClientInfo = m_pAutoManager->GetClientInfo(i);
+			if(pClientInfo == NULL)
+				continue;
+			
+			CharacSlotData* pGameInfo = &aryEmulInfo[nUseCount];
+			pGameInfo->nGameNo = i + 1;
+			CString strTemp = m_lstClientInfo.GetItemText(i, GD_ACCOUNT_LIST_COL_STATUS);
+
+#if NO_REALTIME_AUTH_MODE
+			pGameInfo->nRemainTime = pClientInfo->nCardRealTime;
+#else
+			pGameInfo->nRemainTime = pClientInfo->nCardRemainTime;
+#endif
+			if (pClientInfo->dwCharacterSlotNo < 0 || pClientInfo->dwCharacterSlotNo > 50)
+				pGameInfo->nCurCharSlotNo = 0;
+			else
+				pGameInfo->nCurCharSlotNo = pClientInfo->dwCharacterSlotNo;
+
+			if (pClientInfo->bIsBlocked)
+			{
+				CTime sTime = CTime::GetCurrentTime();
+				pGameInfo->stBlockedTime.dwYear = sTime.GetYear();
+				pGameInfo->stBlockedTime.dwMonth = sTime.GetMonth();
+				pGameInfo->stBlockedTime.dwDay = sTime.GetDay();
+				pGameInfo->stBlockedTime.dwHour = sTime.GetHour();
+				pGameInfo->stBlockedTime.dwMinute = sTime.GetMinute();
+				pGameInfo->stBlockedTime.dwSecond = sTime.GetSecond();
+			}
+
+			nUseCount++;
+		}
+
+		BOOL bSend = m_pManagerRequest->SendInfoData(aryEmulInfo, nUseCount);
+
+		bSuccess = bSend;
+
+		delete[] aryEmulInfo;
+	}
+	return bSuccess;
+
+	_VM_END_;
+}

@@ -1,0 +1,508 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Product|Win32">
+      <Configuration>Product</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Product|x64">
+      <Configuration>Product</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{8C51E9DC-D6C8-4469-A80C-34CBCF6E91B2}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>Gmerteb</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>EngineDLL</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Product|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Product|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.props" />
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Product|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Product|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <TargetName>gcrypt</TargetName>
+    <TargetExt>.des</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <TargetName>wssocket</TargetName>
+    <TargetExt>.dll</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <TargetName>gcrypt</TargetName>
+    <TargetExt>.des</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Product|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <TargetName>gcrypt</TargetName>
+    <TargetExt>.des</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <TargetName>wssocket</TargetName>
+    <TargetExt>.dll</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Product|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <TargetName>wssocket</TargetName>
+    <TargetExt>.dll</TargetExt>
+    <EmbedManifest>false</EmbedManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;GMERTEB_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>.\MyDll.def</ModuleDefinitionFile>
+      <IgnoreSpecificDefaultLibraries>
+      </IgnoreSpecificDefaultLibraries>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_NON_CONFORMING_SWPRINTFS;_DEBUG;_DEBUG2;_WINDOWS;_USRDLL;GMERTEB_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <IntrinsicFunctions>false</IntrinsicFunctions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <FunctionLevelLinking>
+      </FunctionLevelLinking>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>
+      </ModuleDefinitionFile>
+      <IgnoreSpecificDefaultLibraries>
+      </IgnoreSpecificDefaultLibraries>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;Winhttp.lib;uxtheme.lib;dwmapi.lib;%(AdditionalDependencies);$(VcpkgRoot)debug\lib\*.lib</AdditionalDependencies>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;GMERTEB_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>.\MyDll.def</ModuleDefinitionFile>
+      <IgnoreSpecificDefaultLibraries>
+      </IgnoreSpecificDefaultLibraries>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Product|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;GMERTEB_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>.\MyDll.def</ModuleDefinitionFile>
+      <IgnoreSpecificDefaultLibraries>
+      </IgnoreSpecificDefaultLibraries>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>Disabled</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>false</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_NON_CONFORMING_SWPRINTFS;NDEBUG;_DEBUG2;_WINDOWS;_USRDLL;GMERTEB_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BrowseInformation>true</BrowseInformation>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>.\MyDll.def</ModuleDefinitionFile>
+      <IgnoreSpecificDefaultLibraries>
+      </IgnoreSpecificDefaultLibraries>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;Winhttp.lib;uxtheme.lib;dwmapi.lib;%(AdditionalDependencies);</AdditionalDependencies>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+    <Bscmake>
+      <PreserveSbr>true</PreserveSbr>
+    </Bscmake>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Product|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>Disabled</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>false</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_NON_CONFORMING_SWPRINTFS;NDEBUG;_WINDOWS;_USRDLL;GMERTEB_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <BrowseInformation>true</BrowseInformation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
+      <ModuleDefinitionFile>.\MyDll.def</ModuleDefinitionFile>
+      <IgnoreSpecificDefaultLibraries>
+      </IgnoreSpecificDefaultLibraries>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;Winhttp.lib;uxtheme.lib;dwmapi.lib;%(AdditionalDependencies);</AdditionalDependencies>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+    <Bscmake>
+      <PreserveSbr>true</PreserveSbr>
+    </Bscmake>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="..\AutoUI\MiniDump.h" />
+    <ClInclude Include="..\common\addroffset.h" />
+    <ClInclude Include="..\common\addrpatch.h" />
+    <ClInclude Include="..\common\config.h" />
+    <ClInclude Include="..\common\dbg.h" />
+    <ClInclude Include="..\common\define.h" />
+    <ClInclude Include="..\common\deftype.h" />
+    <ClInclude Include="..\common\detours.h" />
+    <ClInclude Include="..\common\fileStruct.h" />
+    <ClInclude Include="..\common\gconst.h" />
+    <ClInclude Include="..\common\globalvariable.h" />
+    <ClInclude Include="..\common\md5.h" />
+    <ClInclude Include="..\common\SF_StrConv.h" />
+    <ClInclude Include="..\common\sockStruct.h" />
+    <ClInclude Include="..\common\struct.h" />
+    <ClInclude Include="..\common\xLib.h" />
+    <ClInclude Include="AutoEngine.h" />
+    <ClInclude Include="AutoManager.h" />
+    <ClInclude Include="BpManager.h" />
+    <ClInclude Include="common.h" />
+    <ClInclude Include="ComUIManager.h" />
+    <ClInclude Include="core\AdventureYard.h" />
+    <ClInclude Include="core\asmfunc.h" />
+    <ClInclude Include="core\Auction.h" />
+    <ClInclude Include="core\Cell.h" />
+    <ClInclude Include="core\Character.h" />
+    <ClInclude Include="core\chat.h" />
+    <ClInclude Include="core\CookingDungeon.h" />
+    <ClInclude Include="core\core.h" />
+    <ClInclude Include="core\DailyDungeon.h" />
+    <ClInclude Include="core\DimensionInvade.h" />
+    <ClInclude Include="core\dungeon.h" />
+    <ClInclude Include="core\Duty.h" />
+    <ClInclude Include="core\EliteDungeon.h" />
+    <ClInclude Include="core\EpisodeDungeon.h" />
+    <ClInclude Include="core\EvolvingSystem.h" />
+    <ClInclude Include="core\ExpeditionDungeon.h" />
+    <ClInclude Include="core\ExpTimeDungeon.h" />
+    <ClInclude Include="core\Forge.h" />
+    <ClInclude Include="core\GameActor.h" />
+    <ClInclude Include="core\GameLogin.h" />
+    <ClInclude Include="core\GameMap.h" />
+    <ClInclude Include="core\general.h" />
+    <ClInclude Include="core\gstring.h" />
+    <ClInclude Include="core\guild.h" />
+    <ClInclude Include="core\GuildDungeon.h" />
+    <ClInclude Include="core\Inven.h" />
+    <ClInclude Include="core\Mail.h" />
+    <ClInclude Include="core\MiniDungeon.h" />
+    <ClInclude Include="core\MonsterDungeon.h" />
+    <ClInclude Include="core\MonsterPark.h" />
+    <ClInclude Include="core\MTowerDungeon.h" />
+    <ClInclude Include="core\MulungDungeon.h" />
+    <ClInclude Include="core\option.h" />
+    <ClInclude Include="core\Party.h" />
+    <ClInclude Include="core\pet.h" />
+    <ClInclude Include="core\PirateDungeon.h" />
+    <ClInclude Include="core\PyramidDungeon.h" />
+    <ClInclude Include="core\Quest.h" />
+    <ClInclude Include="core\reward.h" />
+    <ClInclude Include="core\Shop.h" />
+    <ClInclude Include="core\Skill.h" />
+    <ClInclude Include="core\StarForce.h" />
+    <ClInclude Include="core\Storage.h" />
+    <ClInclude Include="data.h" />
+    <ClInclude Include="data\itemdata.h" />
+    <ClInclude Include="func.h" />
+    <ClInclude Include="proc\AutoAuction.h" />
+    <ClInclude Include="proc\AutoChannel.h" />
+    <ClInclude Include="proc\AutoDuty.h" />
+    <ClInclude Include="proc\AutoForge.h" />
+    <ClInclude Include="proc\AutoHunt.h" />
+    <ClInclude Include="proc\AutoInit.h" />
+    <ClInclude Include="proc\AutoLogin.h" />
+    <ClInclude Include="proc\AutoMap.h" />
+    <ClInclude Include="proc\AutoParty.h" />
+    <ClInclude Include="proc\AutoPet.h" />
+    <ClInclude Include="proc\AutoProtect.h" />
+    <ClInclude Include="proc\AutoQuest.h" />
+    <ClInclude Include="proc\AutoShop.h" />
+    <ClInclude Include="proc\AutoSkill.h" />
+    <ClInclude Include="proc\AutoStarForce.h" />
+    <ClInclude Include="proc\AutoTreasureBoxOnce.h" />
+    <ClInclude Include="proc\AutoWorldHunt.h" />
+    <ClInclude Include="proc\CreateCharacter.h" />
+    <ClInclude Include="proc\dungeon\AutoCooking.h" />
+    <ClInclude Include="proc\dungeon\AutoDaily.h" />
+    <ClInclude Include="proc\dungeon\AutoDimension.h" />
+    <ClInclude Include="proc\dungeon\AutoElite.h" />
+    <ClInclude Include="proc\dungeon\AutoEpisode.h" />
+    <ClInclude Include="proc\dungeon\AutoEvolving.h" />
+    <ClInclude Include="proc\dungeon\AutoExpDungeon.h" />
+    <ClInclude Include="proc\dungeon\AutoExpedition.h" />
+    <ClInclude Include="proc\dungeon\AutoGuild.h" />
+    <ClInclude Include="proc\dungeon\AutoMini.h" />
+    <ClInclude Include="proc\dungeon\AutoMonster.h" />
+    <ClInclude Include="proc\dungeon\AutoMPark.h" />
+    <ClInclude Include="proc\dungeon\AutoMTower.h" />
+    <ClInclude Include="proc\dungeon\AutoMulung.h" />
+    <ClInclude Include="proc\dungeon\AutoPirate.h" />
+    <ClInclude Include="proc\dungeon\AutoPyramid.h" />
+    <ClInclude Include="proc\dungeon\AutoYard.h" />
+    <ClInclude Include="proc\JewelCombine.h" />
+    <ClInclude Include="proc\Schedule.h" />
+    <ClInclude Include="proc\SettingInfo.h" />
+    <ClInclude Include="proc\StealSkill.h" />
+    <ClInclude Include="proc\Violetta.h" />
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="targetver.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\AutoUI\MiniDump.cpp" />
+    <ClCompile Include="..\common\dbg.cpp" />
+    <ClCompile Include="..\common\globalvariable.cpp" />
+    <ClCompile Include="..\common\md5.cpp" />
+    <ClCompile Include="..\common\SF_StrConv.cpp" />
+    <ClCompile Include="AutoEngine.cpp" />
+    <ClCompile Include="AutoManager.cpp" />
+    <ClCompile Include="BpManager.cpp" />
+    <ClCompile Include="ComUIManager.cpp" />
+    <ClCompile Include="core\AdventureYard.cpp" />
+    <ClCompile Include="core\Auction.cpp" />
+    <ClCompile Include="core\Cell.cpp" />
+    <ClCompile Include="core\Character.cpp" />
+    <ClCompile Include="core\chat.cpp" />
+    <ClCompile Include="core\CookingDungeon.cpp" />
+    <ClCompile Include="core\core.cpp" />
+    <ClCompile Include="core\DailyDungeon.cpp" />
+    <ClCompile Include="core\DimensionInvade.cpp" />
+    <ClCompile Include="core\dungeon.cpp" />
+    <ClCompile Include="core\Duty.cpp" />
+    <ClCompile Include="core\EliteDungeon.cpp" />
+    <ClCompile Include="core\EpisodeDungeon.cpp" />
+    <ClCompile Include="core\EvolvingSystem.cpp" />
+    <ClCompile Include="core\ExpeditionDungeon.cpp" />
+    <ClCompile Include="core\ExpTimeDungeon.cpp" />
+    <ClCompile Include="core\Forge.cpp" />
+    <ClCompile Include="core\GameActor.cpp" />
+    <ClCompile Include="core\GameLogin.cpp" />
+    <ClCompile Include="core\GameMap.cpp" />
+    <ClCompile Include="core\general.cpp" />
+    <ClCompile Include="core\gstring.cpp" />
+    <ClCompile Include="core\guild.cpp" />
+    <ClCompile Include="core\GuildDungeon.cpp" />
+    <ClCompile Include="core\Inven.cpp" />
+    <ClCompile Include="core\Mail.cpp" />
+    <ClCompile Include="core\MiniDungeon.cpp" />
+    <ClCompile Include="core\MonsterDungeon.cpp" />
+    <ClCompile Include="core\MonsterPark.cpp" />
+    <ClCompile Include="core\MTowerDungeon.cpp" />
+    <ClCompile Include="core\MulungDungeon.cpp" />
+    <ClCompile Include="core\option.cpp" />
+    <ClCompile Include="core\Party.cpp" />
+    <ClCompile Include="core\pet.cpp" />
+    <ClCompile Include="core\PirateDungeon.cpp" />
+    <ClCompile Include="core\PyramidDungeon.cpp" />
+    <ClCompile Include="core\Quest.cpp" />
+    <ClCompile Include="core\reward.cpp" />
+    <ClCompile Include="core\Shop.cpp" />
+    <ClCompile Include="core\Skill.cpp" />
+    <ClCompile Include="core\StarForce.cpp" />
+    <ClCompile Include="core\Storage.cpp" />
+    <ClCompile Include="data\itemdata.cpp" />
+    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="func.cpp" />
+    <ClCompile Include="Gmerteb.cpp" />
+    <ClCompile Include="proc\AutoAuction.cpp" />
+    <ClCompile Include="proc\AutoChannel.cpp" />
+    <ClCompile Include="proc\AutoDuty.cpp" />
+    <ClCompile Include="proc\AutoForge.cpp" />
+    <ClCompile Include="proc\AutoHunt.cpp" />
+    <ClCompile Include="proc\AutoInit.cpp" />
+    <ClCompile Include="proc\AutoLogin.cpp" />
+    <ClCompile Include="proc\AutoMap.cpp" />
+    <ClCompile Include="proc\AutoParty.cpp" />
+    <ClCompile Include="proc\AutoPet.cpp" />
+    <ClCompile Include="proc\AutoProtect.cpp" />
+    <ClCompile Include="proc\AutoQuest.cpp" />
+    <ClCompile Include="proc\AutoShop.cpp" />
+    <ClCompile Include="proc\AutoSkill.cpp" />
+    <ClCompile Include="proc\AutoStarForce.cpp" />
+    <ClCompile Include="proc\AutoTreasureBoxOnce.cpp" />
+    <ClCompile Include="proc\AutoWorldHunt.cpp" />
+    <ClCompile Include="proc\CreateCharacter.cpp" />
+    <ClCompile Include="proc\dungeon\AutoCooking.cpp" />
+    <ClCompile Include="proc\dungeon\AutoDaily.cpp" />
+    <ClCompile Include="proc\dungeon\AutoDimension.cpp" />
+    <ClCompile Include="proc\dungeon\AutoElite.cpp" />
+    <ClCompile Include="proc\dungeon\AutoEpisode.cpp" />
+    <ClCompile Include="proc\dungeon\AutoEvolving.cpp" />
+    <ClCompile Include="proc\dungeon\AutoExpDungeon.cpp" />
+    <ClCompile Include="proc\dungeon\AutoExpedition.cpp" />
+    <ClCompile Include="proc\dungeon\AutoGuild.cpp" />
+    <ClCompile Include="proc\dungeon\AutoMini.cpp" />
+    <ClCompile Include="proc\dungeon\AutoMonster.cpp" />
+    <ClCompile Include="proc\dungeon\AutoMPark.cpp" />
+    <ClCompile Include="proc\dungeon\AutoMTower.cpp" />
+    <ClCompile Include="proc\dungeon\AutoMulung.cpp" />
+    <ClCompile Include="proc\dungeon\AutoPirate.cpp" />
+    <ClCompile Include="proc\dungeon\AutoPyramid.cpp" />
+    <ClCompile Include="proc\dungeon\AutoYard.cpp" />
+    <ClCompile Include="proc\JewelCombine.cpp" />
+    <ClCompile Include="proc\Schedule.cpp" />
+    <ClCompile Include="proc\SettingInfo.cpp" />
+    <ClCompile Include="proc\StealSkill.cpp" />
+    <ClCompile Include="proc\Violetta.cpp" />
+    <ClCompile Include="stdafx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Product|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Product|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="asm\_core.asm">
+      <FileType>Document</FileType>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Product|x64'">false</ExcludedFromBuild>
+    </MASM>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
+  </ImportGroup>
+</Project>

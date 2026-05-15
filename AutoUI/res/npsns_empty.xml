@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="toy">{&quot;npsn&quot;:0,&quot;serviceId&quot;:&quot;1429&quot;,&quot;type&quot;:103}</string>
+    <string name="snsUserinfo">{&quot;age_range_max&quot;:0,&quot;age_range_min&quot;:0,&quot;gender&quot;:0,&quot;memType&quot;:0,&quot;npsn&quot;:0}</string>
+    <string name="snsStatus">{}</string>
+</map>

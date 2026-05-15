@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\common\dbg.cpp" />
+    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="Lin2M.cpp" />
+    <ClCompile Include="stdafx.cpp" />
+    <ClCompile Include="..\hook\hde\hde32.cpp">
+      <Filter>hook\hde</Filter>
+    </ClCompile>
+    <ClCompile Include="..\hook\hde\hde64.cpp">
+      <Filter>hook\hde</Filter>
+    </ClCompile>
+    <ClCompile Include="..\hook\buffer.cpp">
+      <Filter>hook</Filter>
+    </ClCompile>
+    <ClCompile Include="..\hook\hook.cpp">
+      <Filter>hook</Filter>
+    </ClCompile>
+    <ClCompile Include="..\hook\trampoline.cpp">
+      <Filter>hook</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\globalvariable.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\common\dbg.h" />
+    <ClInclude Include="..\common\define.h" />
+    <ClInclude Include="..\common\deftype.h" />
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="targetver.h" />
+    <ClInclude Include="..\hook\hde\hde32.h">
+      <Filter>hook\hde</Filter>
+    </ClInclude>
+    <ClInclude Include="..\hook\hde\hde64.h">
+      <Filter>hook\hde</Filter>
+    </ClInclude>
+    <ClInclude Include="..\hook\hde\pstdint.h">
+      <Filter>hook\hde</Filter>
+    </ClInclude>
+    <ClInclude Include="..\hook\hde\table32.h">
+      <Filter>hook\hde</Filter>
+    </ClInclude>
+    <ClInclude Include="..\hook\hde\table64.h">
+      <Filter>hook\hde</Filter>
+    </ClInclude>
+    <ClInclude Include="..\hook\buffer.h">
+      <Filter>hook</Filter>
+    </ClInclude>
+    <ClInclude Include="..\hook\trampoline.h">
+      <Filter>hook</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\globalvariable.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="hook">
+      <UniqueIdentifier>{53a85bc0-801f-4b8f-aa25-965405d3ee5e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="hook\hde">
+      <UniqueIdentifier>{3782767b-1b0e-4de4-9b0f-f74bbf359ace}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

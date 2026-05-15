@@ -1,0 +1,97 @@
+#if !defined(AFX_XTABCTRL_H__A11951B3_2F95_11D3_A896_00A0C9B6FB28__INCLUDED_)
+#define AFX_XTABCTRL_H__A11951B3_2F95_11D3_A896_00A0C9B6FB28__INCLUDED_
+
+#if _MSC_VER > 1000
+#pragma once
+#endif // _MSC_VER > 1000
+// XTabCtrl.h : header file
+//
+
+/////////////////////////////////////////////////////////////////////////////
+// CXTabCtrl window
+#include <afxtempl.h>
+
+#define		WM_TAB_SELECT_MSG	WM_USER + 0x3326
+
+class CXTabCtrl : public CTabCtrl
+{
+// Construction
+public:
+	CXTabCtrl();
+
+// Attributes
+public:
+
+// Operations
+public:
+	void AddTab(CWnd* pWnd, LPTSTR lpszCaption, PPOINT pWndRectPoint = NULL,  int iImage =0);
+	void EnableTab(int iIndex, BOOL bEnable = TRUE);
+	BOOL SelectTab(int iIndex);
+	void DeleteAllTabs();
+	void DeleteTab(int iIndex);
+	void SetTopLeftCorner(int x, int y);
+	void SetTopLeftCorner(POINT pt);
+	BOOL IsTabEnabled(int iIndex);
+
+	void SetDisabledColor(COLORREF cr);
+	void SetSelectedColor(COLORREF cr);
+	void SetNormalColor(COLORREF cr);
+	void SetMouseOverColor(COLORREF cr);
+
+	BOOL SetBitmap(UINT uResourceID = 0);
+	BOOL GetBitmapAndPalette(UINT nIDResource, CBitmap& bitmap, CPalette& pal);
+
+// Overrides
+	// ClassWizard generated virtual function overrides
+	//{{AFX_VIRTUAL(CXTabCtrl)
+	protected:
+	virtual void DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct);
+	virtual void PreSubclassWindow();
+	//}}AFX_VIRTUAL
+
+// Implementation
+public:
+	BOOL SelectNextTab(BOOL bForward);
+	BOOL SelectTabByName(LPCTSTR lpszTabCaption);
+	void ChangeTab(int iIndex, CWnd* pNewTab, LPTSTR lpszCaption, int iImage);
+	virtual ~CXTabCtrl();
+
+	// Generated message map functions
+protected:
+	CArray<BOOL, BOOL> m_arrayStatusTab; //** enabled Y\N
+	int m_iSelectedTab;
+	POINT m_ptTabs;
+	COLORREF m_crSelected;
+	COLORREF m_crDisabled;
+	COLORREF m_crNormal;
+	COLORREF m_crMouseOver;
+
+	int m_iIndexMouseOver;
+	
+	bool m_bMouseOver;
+	bool m_bColorMouseOver;
+	bool m_bColorNormal;
+	bool m_bColorDisabled;
+	bool m_bColorSelected;
+	
+	CBitmap		m_BmpPattern;
+	CPalette	m_BmpPalette;
+	int			m_nBmpWidth;
+	int			m_nBmpHeight;
+
+	//{{AFX_MSG(CXTabCtrl)
+	afx_msg void OnSelchange(NMHDR* pNMHDR, LRESULT* pResult);
+	afx_msg void OnSelchanging(NMHDR* pNMHDR, LRESULT* pResult);
+	afx_msg void OnMouseMove(UINT nFlags, CPoint point);
+	afx_msg void OnTimer(UINT nIDEvent);
+	//}}AFX_MSG
+
+	DECLARE_MESSAGE_MAP()
+};
+
+/////////////////////////////////////////////////////////////////////////////
+
+//{{AFX_INSERT_LOCATION}}
+// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
+
+#endif // !defined(AFX_XTABCTRL_H__A11951B3_2F95_11D3_A896_00A0C9B6FB28__INCLUDED_)

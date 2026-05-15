@@ -1,0 +1,40 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../CommonUI"
+		},
+		{
+			"path": "../Gmerteb"
+		},
+		{
+			"path": "../hook"
+		},
+		{
+			"path": "../ManageUI"
+		},
+		{
+			"path": "../Mcsche"
+		},
+		{
+			"path": "../Nexon"
+		},
+		{
+			"path": "../StringCryptor"
+		},
+		{
+			"path": "../AuthC"
+		},
+		{
+			"path": "../AutoPatch"
+		},
+		{
+			"path": "../AutoUI"
+		},
+		{
+			"path": "../Bridge"
+		}
+	]
+}

@@ -1,0 +1,638 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="global">
+      <UniqueIdentifier>{a6a10138-47c2-4cd0-b02e-87259ae92cd7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="common">
+      <UniqueIdentifier>{b9966ffa-21a5-4b1c-a885-3143b06d9168}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="network">
+      <UniqueIdentifier>{d4507e7c-262c-4576-9121-82231d2d10ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Auth">
+      <UniqueIdentifier>{e70dff80-4906-4a87-92d5-b11f28bcef2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CommonUI">
+      <UniqueIdentifier>{36c22655-8d67-41d4-a9db-ae1c56befe04}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CommonUI\CGridListCtrlEx">
+      <UniqueIdentifier>{0915b5f2-45b8-4dd2-a00d-f06bba1f8c1c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CommonUI\CustomControls">
+      <UniqueIdentifier>{04552d55-b7e1-45a8-b032-265a758753a8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="common\json">
+      <UniqueIdentifier>{e19d4097-e9ef-4be5-b50d-4937c4935653}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AutoUI.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AutoUIDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="stdafx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="targetver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AutoManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AutoEngine\jni\global\struct.h">
+      <Filter>global</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\BaseFunc.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\BaseVariable.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\BaseType.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="SocketManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AutoEngine\jni\global\protocal.h">
+      <Filter>global</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\SF_StrConv.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\StringDefine.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="SettingDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="MajorDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PartyDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="HuntDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DungeonDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AuthC\Verify.h">
+      <Filter>Auth</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AuthC\VerifyRequest.h">
+      <Filter>Auth</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AuthC\rc4.h">
+      <Filter>Auth</Filter>
+    </ClInclude>
+    <ClInclude Include="ScheduleDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="FolderDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WorldHuntDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ItemDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AutoEngine\jni\global\data.h">
+      <Filter>global</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\ChildPageDlg.h">
+      <Filter>CommonUI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\ColorButton.h">
+      <Filter>CommonUI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\ColorEdit.h">
+      <Filter>CommonUI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CustomHeader.h">
+      <Filter>CommonUI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\EnBitmap.h">
+      <Filter>CommonUI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\TransparentStatic.h">
+      <Filter>CommonUI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnManager.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnManagerProfile.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTrait.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitCombo.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitDateTime.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitEdit.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitImage.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitText.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitVisitor.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlEx.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlGroups.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTrait.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitText.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitVisitor.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitXP.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\EasyListCtrl.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\ViewConfigSection.h">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CustomControls\EditCell.h">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CustomControls\ListCtrl.h">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CustomControls\ListCtrlEx.h">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CustomControls\ListCtrlExEdit.h">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CustomControls\MyComboBox.h">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\CustomControls\ReportCtrl.h">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClInclude>
+    <ClInclude Include="LookupManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\define.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="notice.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\CryString.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\VMP.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AuthC\ConfigManager.h">
+      <Filter>Auth</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\tinyxml2.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="network\AClientSocket.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="network\AServerSocket.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\network\MClientSocket.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\network\MProtocal.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\network\MPacketParser.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\network\ManagerRequest.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="NameManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\NTProcessInfo.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="AuctionDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\ApiCaller.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\BombAction.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\CheckEnv.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AuthC\md5.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\Emulater.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\winhttp\WinHttpClient.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="ForgeDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\allocator.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\assertions.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\config.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\forwards.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\json.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\json_features.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\json_tool.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\reader.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\value.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\version.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\json\writer.h">
+      <Filter>common\json</Filter>
+    </ClInclude>
+    <ClInclude Include="MultiSettingDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DebugDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="COpenAuctionDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="MoreSettingDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PartyStarforceDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CommonUI\ColorListBox.h">
+      <Filter>CommonUI</Filter>
+    </ClInclude>
+    <ClInclude Include="SkillDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="MiniDump.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\dbg.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="network\Parser.h">
+      <Filter>network</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\HardDriveSerialNumer.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="CAccountDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ShopBuyDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="AutoUI.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="AutoUIDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="stdafx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="AutoManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\BaseFunc.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\BaseVariable.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\BaseType.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="SocketManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\SF_StrConv.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="SettingDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="MajorDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="PartyDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="HuntDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DungeonDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AuthC\VerifyRequest.cpp">
+      <Filter>Auth</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AuthC\rc4.cpp">
+      <Filter>Auth</Filter>
+    </ClCompile>
+    <ClCompile Include="ScheduleDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FolderDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WorldHuntDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ItemDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\ChildPageDlg.cpp">
+      <Filter>CommonUI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\ColorButton.cpp">
+      <Filter>CommonUI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\ColorEdit.cpp">
+      <Filter>CommonUI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CustomHeader.cpp">
+      <Filter>CommonUI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\EnBitmap.cpp">
+      <Filter>CommonUI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\TransparentStatic.cpp">
+      <Filter>CommonUI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnManagerProfile.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitCombo.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitDateTime.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitEdit.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitImage.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitText.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlEx.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlGroups.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitText.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitXP.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\EasyListCtrl.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\ViewConfigSection.cpp">
+      <Filter>CommonUI\CGridListCtrlEx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CustomControls\ListCtrlEx.cpp">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CustomControls\EditCell.cpp">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CustomControls\ListCtrl.cpp">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CustomControls\ListCtrlExEdit.cpp">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CustomControls\MyComboBox.cpp">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\CustomControls\ReportCtrl.cpp">
+      <Filter>CommonUI\CustomControls</Filter>
+    </ClCompile>
+    <ClCompile Include="LookupManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="notice.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\CryString.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\StringDefine.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AuthC\ConfigManager.cpp">
+      <Filter>Auth</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\tinyxml2.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="network\AClientSocket.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="network\AServerSocket.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\network\MClientSocket.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\network\MProtocal.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\network\MPacketParser.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\network\ManagerRequest.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="NameManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\NTProcessInfo.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="AuctionDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\ApiCaller.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\BombAction.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\CheckEnv.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AuthC\md5.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\Emulater.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="ForgeDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\json\json_reader.cpp">
+      <Filter>common\json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\json\json_value.cpp">
+      <Filter>common\json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\json\json_writer.cpp">
+      <Filter>common\json</Filter>
+    </ClCompile>
+    <ClCompile Include="MultiSettingDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DebugDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="COpenAuctionDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="MoreSettingDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="PartyStarforceDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CommonUI\ColorListBox.cpp">
+      <Filter>CommonUI</Filter>
+    </ClCompile>
+    <ClCompile Include="SkillDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="MiniDump.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\dbg.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="network\Parser.cpp">
+      <Filter>network</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\HardDriveSerialNumer.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="CAccountDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ShopBuyDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="AutoUI.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="res\AutoUI.rc2">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\AuthC\Authc.dll" />
+    <Xml Include="res\npsns_empty.xml" />
+    <None Include="res\idr_bina.bin">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\bin\nox_bin\Inject\x86\inject" />
+    <None Include="..\bin\nox_bin\Bridge\x86\libvcore.so" />
+    <None Include="..\bin\nox_bin\AutoEngine\armeabi-v7a\libpnet.so" />
+    <None Include="..\bin\nox_bin\AutoEngine\armeabi-v7a\libwebsock.so" />
+    <None Include="..\bin\nox_bin\AutoEngine\armeabi-v7a\FZG" />
+    <None Include="res\hosts" />
+    <None Include="..\bin\mboost.exe" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\AutoUI.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\OffImg.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="res\OnImg.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <Xml Include="res\AssetBundle_table.xml" />
+    <Xml Include="res\AssetBundle.xml" />
+    <Xml Include="res\global.xml" />
+  </ItemGroup>
+</Project>

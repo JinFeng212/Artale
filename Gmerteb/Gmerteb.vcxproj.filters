@@ -1,0 +1,607 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\common\md5.cpp" />
+    <ClCompile Include="AutoEngine.cpp" />
+    <ClCompile Include="BpManager.cpp" />
+    <ClCompile Include="ComUIManager.cpp" />
+    <ClCompile Include="func.cpp" />
+    <ClCompile Include="Gmerteb.cpp" />
+    <ClCompile Include="stdafx.cpp" />
+    <ClCompile Include="data\itemdata.cpp">
+      <Filter>data</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Character.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\general.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\SF_StrConv.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="..\common\globalvariable.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Auction.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Cell.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\chat.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\core.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\dungeon.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Duty.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Forge.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\GameActor.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\GameLogin.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\GameMap.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Inven.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Mail.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\option.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Party.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\pet.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Quest.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\reward.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Shop.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Skill.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\StarForce.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Storage.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\AdventureYard.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\CookingDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\DailyDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\DimensionInvade.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\EliteDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\EpisodeDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\EvolvingSystem.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\ExpeditionDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\ExpTimeDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\MiniDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\MonsterDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\MonsterPark.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\MTowerDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\MulungDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\PirateDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\PyramidDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoAuction.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoChannel.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoDuty.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoForge.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoHunt.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoInit.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoLogin.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoMap.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoParty.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoPet.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoProtect.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoQuest.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoShop.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoSkill.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoTreasureBoxOnce.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoWorldHunt.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\CreateCharacter.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\JewelCombine.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\Schedule.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\SettingInfo.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\StealSkill.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\Violetta.cpp">
+      <Filter>proc</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoCooking.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoDaily.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoDimension.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoElite.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoEpisode.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoEvolving.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoExpDungeon.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoExpedition.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoGuild.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoMini.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoMonster.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoMPark.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoMTower.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoMulung.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoPirate.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoPyramid.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\dungeon\AutoYard.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="core\gstring.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\GuildDungeon.cpp">
+      <Filter>core\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="..\common\dbg.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="proc\AutoStarForce.cpp">
+      <Filter>proc\Dungeon</Filter>
+    </ClCompile>
+    <ClCompile Include="..\AutoUI\MiniDump.cpp">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="AutoManager.cpp" />
+    <ClCompile Include="core\guild.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\common\md5.h" />
+    <ClInclude Include="AutoEngine.h" />
+    <ClInclude Include="AutoManager.h" />
+    <ClInclude Include="BpManager.h" />
+    <ClInclude Include="common.h" />
+    <ClInclude Include="ComUIManager.h" />
+    <ClInclude Include="data.h" />
+    <ClInclude Include="func.h" />
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="targetver.h" />
+    <ClInclude Include="data\itemdata.h">
+      <Filter>data</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Character.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\general.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\define.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\deftype.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\detours.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\fileStruct.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\SF_StrConv.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\sockStruct.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\xLib.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\gconst.h" />
+    <ClInclude Include="..\common\globalvariable.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\config.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\struct.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="core\asmfunc.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Auction.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Cell.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\chat.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\core.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\dungeon.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Duty.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Forge.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\GameActor.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\GameLogin.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\GameMap.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Inven.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Mail.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\option.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Party.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\pet.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Quest.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\reward.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Shop.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Skill.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\StarForce.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\Storage.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\AdventureYard.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\CookingDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\DailyDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\DimensionInvade.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\EliteDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\EpisodeDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\EvolvingSystem.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\ExpeditionDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\ExpTimeDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\MiniDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\MonsterDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\MonsterPark.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\MTowerDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\MulungDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\PirateDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\PyramidDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoAuction.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoChannel.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoDuty.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoForge.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoHunt.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoInit.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoLogin.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoMap.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoParty.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoPet.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoProtect.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoQuest.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoShop.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoSkill.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoTreasureBoxOnce.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoWorldHunt.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\CreateCharacter.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\JewelCombine.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\Schedule.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\SettingInfo.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\StealSkill.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\Violetta.h">
+      <Filter>proc</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoCooking.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoDaily.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoDimension.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoElite.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoEpisode.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoEvolving.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoExpDungeon.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoExpedition.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoGuild.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoMini.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoMonster.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoMPark.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoMTower.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoMulung.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoPirate.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoPyramid.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\dungeon\AutoYard.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="core\gstring.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\GuildDungeon.h">
+      <Filter>core\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\dbg.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\addrpatch.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\addroffset.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="proc\AutoStarForce.h">
+      <Filter>proc\Dungeon</Filter>
+    </ClInclude>
+    <ClInclude Include="..\AutoUI\MiniDump.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="core\guild.h">
+      <Filter>core</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="common">
+      <UniqueIdentifier>{1a32c901-1a9e-45f7-8572-6d9c8dc4f13f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="data">
+      <UniqueIdentifier>{c56e6392-f7ad-4d0d-9ed0-20223b5d4108}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core">
+      <UniqueIdentifier>{165859d3-a95d-4ab2-b221-5637a813c624}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\Dungeon">
+      <UniqueIdentifier>{e816bbdb-4f8b-4f0a-906e-61dcd11947cd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="proc">
+      <UniqueIdentifier>{435f173e-2bc2-4d7b-ac59-7160892443e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="proc\Dungeon">
+      <UniqueIdentifier>{104e1f41-b41d-4662-9640-d400101e768f}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="asm\_core.asm">
+      <Filter>common</Filter>
+    </MASM>
+  </ItemGroup>
+</Project>

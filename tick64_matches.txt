@@ -1,0 +1,416 @@
+Gmerteb\AutoEngine.cpp:180:	QWORD dwCurTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:195:	if (GetTickCount64() - s_dwShowStatusTime > 1 * 1000)
+Gmerteb\AutoEngine.cpp:198:		s_dwShowStatusTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:237:		s_dwLastMpChangeTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:239:	if (s_dwLastMpChangeTime > 0 && GetTickCount64() - s_dwLastMpChangeTime > 5 * 60 * 1000)
+Gmerteb\AutoEngine.cpp:304:			if (GetTickCount64() - g_dwMoveStartedTime > 15000 ||
+Gmerteb\AutoEngine.cpp:305:				(g_dwTargetCellX == 30000 && GetTickCount64() - g_dwMoveStartedTime > 1000) ||
+Gmerteb\AutoEngine.cpp:306:				(g_dwTargetCellX == 0 && GetTickCount64() - g_dwMoveStartedTime > 2500) ||
+Gmerteb\AutoEngine.cpp:343:	QWORD dwCurTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:391:	QWORD dwCurTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:474:	if (GetTickCount64() - g_dwSendCharacInfoTime > 10 * 1000)
+Gmerteb\AutoEngine.cpp:478:		g_dwSendCharacInfoTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1030:	static QWORD dwPrevPingTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1031:	QWORD dwCurTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1091:	if (GetTickCount64() - qwPrevTick > 5000)
+Gmerteb\AutoEngine.cpp:1094:		qwPrevTick = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1103:	if (g_bPetExpireSoon || GetTickCount64() - dwLastCheckTime > 5000)
+Gmerteb\AutoEngine.cpp:1110:		dwLastCheckTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1371:	if ((g_dwForceMovePopupOpenTime > 0 && GetTickCount64() - g_dwForceMovePopupOpenTime > 1000) ||
+Gmerteb\AutoEngine.cpp:1385:		if (GetTickCount64() - dwPrevCheckTime > 60 * 1000 && g_Skill.IsOpenQuickSkillManager())
+Gmerteb\AutoEngine.cpp:1389:			dwPrevCheckTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1410:	if (GetTickCount64() - dwContentsOpenCheckTime > 5 * 1000)
+Gmerteb\AutoEngine.cpp:1412:		dwContentsOpenCheckTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1443:	if (GetTickCount64() - dwPrevSeasonTick > 120 * 1000)
+Gmerteb\AutoEngine.cpp:1445:		dwPrevSeasonTick = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1488:			QWORD dwCurTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1555:			s_dwDieDetectedTime = GetTickCount64();
+Gmerteb\AutoEngine.cpp:1578:		(s_dwDieDetectedTime > 0 && GetTickCount64() - s_dwDieDetectedTime > 3 * 1000))
+Gmerteb\AutoEngine.cpp:1780:	if (GetTickCount64() + dwMicroDelay > EngineDelayTime)
+Gmerteb\AutoEngine.cpp:1781:		EngineDelayTime = GetTickCount64() + dwMicroDelay;
+Gmerteb\AutoManager.cpp:204:	srand(GetTickCount64());
+Gmerteb\core\Character.cpp:520:	g_dwMoveStartedTime = GetTickCount64();
+Gmerteb\core\Character.cpp:535:	g_dwMoveStartedTime = GetTickCount64();
+Gmerteb\core\Character.cpp:580:	UINT_PTR dwCurTime = GetTickCount64();
+Gmerteb\core\core.cpp:1110:		if (qwConfirmTick == 0 || GetTickCount64() - qwConfirmTick > 60 * 1000)
+Gmerteb\core\core.cpp:1123:			qwConfirmTick = GetTickCount64();
+Gmerteb\core\core.cpp:1139:			if (qwConfirmTick == 0 || GetTickCount64() - qwConfirmTick > nInterval * 1000)
+Gmerteb\core\core.cpp:1145:				qwConfirmTick = GetTickCount64();
+Gmerteb\core\core.cpp:1172:					dwPopupShowTime = GetTickCount64();
+Gmerteb\core\core.cpp:1178:		if (GetTickCount64() - dwPopupShowTime > 10 * 1000)
+Gmerteb\core\core.cpp:1182:			dwPopupShowTime = GetTickCount64();
+Gmerteb\core\EliteDungeon - Copy.cpp:78:			if (GetTickCount64() - dwWarnningPopupVisibleTime > 10 * 1000)
+Gmerteb\core\EliteDungeon.cpp:75:			if (GetTickCount64() - dwWarnningPopupVisibleTime > 10 * 1000)
+Gmerteb\core\Party.cpp:549:	srand(GetTickCount64());
+Gmerteb\core\reward.cpp:238:			s_dwLastCheckTime = GetTickCount64();
+Gmerteb\core\reward.cpp:248:	//XMsg(L"Status:%d,%d(%d)", bNewSeasonExist, bPlus, (GetTickCount64() - s_dwLastCheckTime) / 1000);
+Gmerteb\core\reward.cpp:249:	if ((bNewSeasonExist || bPlus) && GetTickCount64() - s_dwLastCheckTime >= 30 * 1000)
+Gmerteb\core\reward.cpp:251:		//if (GetTickCount64() - s_dwLastCheckTime > s_dwWaitTime)
+Gmerteb\core\reward.cpp:326:			srand(GetTickCount64());
+Gmerteb\core\reward.cpp:329:			s_dwFootStepCheckTime = GetTickCount64();
+Gmerteb\core\reward.cpp:332:		if (GetTickCount64() - s_dwFootStepCheckTime > s_dwFootStepWaitTime)
+Gmerteb\core\reward.cpp:419:		s_dwFootStepCheckTime = GetTickCount64();
+Gmerteb\core\reward.cpp:473:			srand(GetTickCount64());
+Gmerteb\core\reward.cpp:476:			s_dwFootStepCheckTime = GetTickCount64();
+Gmerteb\core\reward.cpp:479:		if (GetTickCount64() - s_dwFootStepCheckTime > s_dwFootStepWaitTime)
+Gmerteb\core\reward.cpp:533:		s_dwFootStepCheckTime = GetTickCount64();
+Gmerteb\core\Skill.cpp:593:	m_dwSlotDownTick = GetTickCount64();
+Gmerteb\core\Skill.cpp:629:			if (GetTickCount64() - dwPrevSkillUseTime < 400)
+Gmerteb\core\Skill.cpp:638: 			m_dwLastSkillUseTime = GetTickCount64();
+Gmerteb\core\Storage.cpp:442:		srand(GetTickCount64());
+Gmerteb\core\Storage.cpp:1006:			dwMoveStartTime = GetTickCount64();
+Gmerteb\core\Storage.cpp:1091:			dwMoveStartTime = GetTickCount64();
+Gmerteb\core\Storage.cpp:1108:			if (GetTickCount64() - dwMoveStartTime > 15000 || yPos > 59 || (yPos == 59 && xPos >= 100))
+Gmerteb\dllmain.cpp:26:	DWORD dwTick = GetTickCount64();
+Gmerteb\proc\AutoAuction.cpp:98:			s_dwOpenAuctionRegistPopup = GetTickCount64();
+Gmerteb\proc\AutoAuction.cpp:99:		if (GetTickCount64() - s_dwOpenAuctionRegistPopup > 1500)
+Gmerteb\proc\AutoAuction.cpp:111:			s_dwOpenBuyCompletePopup = GetTickCount64();
+Gmerteb\proc\AutoAuction.cpp:112:		if (GetTickCount64() - s_dwOpenBuyCompletePopup > 1500)
+Gmerteb\proc\AutoAuction.cpp:125:			s_dwOpenAuctionNoticePopup = GetTickCount64();
+Gmerteb\proc\AutoAuction.cpp:126:		if (GetTickCount64() - s_dwOpenAuctionNoticePopup > 1500)
+Gmerteb\proc\AutoAuction.cpp:159:		else if (GetTickCount64() - m_dwSellerRefreshTime > 60 * 1000) // 판매자갱신시간이 60초이상이라면 다시 얻오본다.
+Gmerteb\proc\AutoAuction.cpp:194:				//XMsg(L"[AuctionSell] Elapsed time from buyed equip time: %ds", (GetTickCount64() - dwBuyEquipStartTime) / 1000);
+Gmerteb\proc\AutoAuction.cpp:200:						m_dwSellerRefreshTime = GetTickCount64();*/
+Gmerteb\proc\AutoAuction.cpp:205:						GetTickCount64() - dwBuyEquipStartTime > 2 * 60 * 1000
+Gmerteb\proc\AutoAuction.cpp:212:						dwBuyEquipStartTime = GetTickCount64();
+Gmerteb\proc\AutoAuction.cpp:242:		if (GetTickCount64() - dwBuyEquipStartTime < 3 * 60 * 1000)
+Gmerteb\proc\AutoAuction.cpp:278:		m_dwSellerRefreshTime = GetTickCount64();
+Gmerteb\proc\AutoAuction.cpp:545:		if (GetTickCount64() - m_dwBuyerRefreshTime > 2 * 60 * 1000)
+Gmerteb\proc\AutoAuction.cpp:609:					//m_dwBuyerRefreshTime = GetTickCount64();
+Gmerteb\proc\AutoAuction.cpp:1058:			m_dwBuyerRefreshTime = GetTickCount64();
+Gmerteb\proc\AutoAuction.cpp:1103:		if (GetTickCount64() - m_dwBuyerRefreshTime > 5 * 60 * 1000)
+Gmerteb\proc\AutoAuction.cpp:1325:			m_dwBuyerRefreshTime = GetTickCount64();
+Gmerteb\proc\AutoChannel.cpp:30:	m_dwChangeTime = GetTickCount64();
+Gmerteb\proc\AutoChannel.cpp:32:	m_dwLastChannelCheckTime = GetTickCount64();
+Gmerteb\proc\AutoChannel.cpp:98:	m_dwLastChannelCheckTime = GetTickCount64();
+Gmerteb\proc\AutoChannel.cpp:116:				(m_dwLastChannelCheckTime > 0 && GetTickCount64() - m_dwLastChannelCheckTime > 30 * 1000))
+Gmerteb\proc\AutoChannel.cpp:155:			dwMoveTryTime = GetTickCount64();
+Gmerteb\proc\AutoChannel.cpp:174:		if (GetTickCount64() - dwMoveTryTime > 15 * 1000)
+Gmerteb\proc\AutoChannel.cpp:211:					m_dwLastChannelCheckTime = GetTickCount64();
+Gmerteb\proc\AutoChannel.cpp:248:					m_dwLastChannelCheckTime = GetTickCount64();
+Gmerteb\proc\AutoChannel.cpp:273:				m_dwLastChannelCheckTime = GetTickCount64();
+Gmerteb\proc\AutoChannel.cpp:295:			m_dwLastChannelCheckTime = GetTickCount64();
+Gmerteb\proc\AutoChannel.cpp:344:			UINT_PTR dwCurTime = GetTickCount64();
+Gmerteb\proc\AutoDuty.cpp:237:			srand(GetTickCount64());
+Gmerteb\proc\AutoDuty.cpp:241:			m_dwCheckAdventureTime = GetTickCount64();
+Gmerteb\proc\AutoDuty.cpp:242:		if (GetTickCount64() - m_dwCheckAdventureTime > (m_dwWaitTimeBe4Adventure * 1000))
+Gmerteb\proc\AutoDuty.cpp:260:		if(m_dwCheckAdventureTime == 0 || GetTickCount64() - m_dwCheckAdventureTime > 6 * 3600 * 1000)
+Gmerteb\proc\AutoDuty.cpp:271:			m_dwCheckAdventureTime = GetTickCount64();
+Gmerteb\proc\AutoDuty.cpp:383:			m_dwCheckAdventureTime = GetTickCount64();
+Gmerteb\proc\AutoDuty.cpp:410:			if (GetTickCount64() - dwLastCheckTime > 10 * 60 * 1000 || g_bCheckMailExist)
+Gmerteb\proc\AutoDuty.cpp:421:					dwLastCheckTime = GetTickCount64();
+Gmerteb\proc\AutoDuty.cpp:543:			dwLastCheckTime = GetTickCount64();
+Gmerteb\proc\AutoDuty.cpp:578:			/*if (GetTickCount64() - dwPrevCheckTime < 12 * 60 * 60 * 1000)
+Gmerteb\proc\AutoDuty.cpp:629:			dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoDuty.cpp:681:		if (GetTickCount64() - qwPrevTick < 2 * 60 * 60 * 1000)
+Gmerteb\proc\AutoDuty.cpp:683:		qwPrevTick = GetTickCount64();
+Gmerteb\proc\AutoDuty.cpp:929:		if (GetTickCount64() - qwPrevTick < 60 * 60 * 1000)
+Gmerteb\proc\AutoDuty.cpp:931:		qwPrevTick = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:301:			static QWORD dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:302:			if (GetTickCount64() - dwPrevCheck < 20 * 1000)
+Gmerteb\proc\AutoForge.cpp:304:			dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:435:				m_dwWeaponComposeTime = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:506:	static QWORD dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:507:	if (GetTickCount64() - dwPrevCheck < 10 * 1000)
+Gmerteb\proc\AutoForge.cpp:509:	dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:1217:		if (m_dwLastLevelupTime > 0 && GetTickCount64() - m_dwLastLevelupTime < 2 * 60 * 1000)
+Gmerteb\proc\AutoForge.cpp:1502:		if (GetTickCount64() - qwLastTick < 60 * 1000)
+Gmerteb\proc\AutoForge.cpp:1505:		qwLastTick = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:1603:			dwRegistMaterialTick = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:1610:		if(GetTickCount64() - dwRegistMaterialTick > 90 * 1000)
+Gmerteb\proc\AutoForge.cpp:1640:				dwLevelupStartTime = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:1725:			m_dwLastLevelupTime = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:1730:		if (GetTickCount64() - dwLevelupStartTime > 120 * 1000)
+Gmerteb\proc\AutoForge.cpp:1733:			m_dwLastLevelupTime = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:1818:	static QWORD dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:1819:	if (GetTickCount64() - dwPrevCheck < 20 * 1000)
+Gmerteb\proc\AutoForge.cpp:1821:	dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:2175:		if (GetTickCount64() - s_dwPrevReCheckTime < 10 * 1000)
+Gmerteb\proc\AutoForge.cpp:2177:		s_dwPrevReCheckTime = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:2474:				s_dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:2477:			if (GetTickCount64() - s_dwPrevCheckTime < s_nDelaySecond * 1000)
+Gmerteb\proc\AutoForge.cpp:2533:						if ((m_dwWeaponComposeTime > 0 && GetTickCount64() - m_dwWeaponComposeTime < 15 * 1000) &&
+Gmerteb\proc\AutoForge.cpp:2602:		if (m_dwWeaponComposeTime > 0 && GetTickCount64() - m_dwWeaponComposeTime < 15 * 1000)
+Gmerteb\proc\AutoForge.cpp:2632:		if (GetTickCount64() - qwPrevCheckTick < 10 * 1000)
+Gmerteb\proc\AutoForge.cpp:2634:		qwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:2723:		if (GetTickCount64() - dwPrevCheckTick > 7 * 60 * 1000)
+Gmerteb\proc\AutoForge.cpp:2725:			dwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3041:	static QWORD dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3042:	if (GetTickCount64() - dwPrevCheck < 5000)
+Gmerteb\proc\AutoForge.cpp:3044:	dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3065:	static QWORD dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3066:	if (GetTickCount64() - dwPrevCheck < 5000)
+Gmerteb\proc\AutoForge.cpp:3068:	dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3090:	static QWORD dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3091:	if (GetTickCount64() - dwPrevCheck < 20 * 1000)
+Gmerteb\proc\AutoForge.cpp:3093:	dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3113:	static QWORD dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3114:	if (GetTickCount64() - dwPrevCheck < 30 * 1000)
+Gmerteb\proc\AutoForge.cpp:3116:	dwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3163:		if (GetTickCount64() - qwPrevCheckTick < 60 * 1000)
+Gmerteb\proc\AutoForge.cpp:3204:		qwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoForge.cpp:3387:		if (GetTickCount64() - s_qwPrevCheck < 60 * 1000)
+Gmerteb\proc\AutoForge.cpp:3497:		s_qwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:59:		m_dwDelayTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:74:				m_dwStartHuntTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:122:		UINT_PTR dwCurTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:136:				static UINT_PTR dwPrevTeleporTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:145:				if (GetTickCount64() - dwPrevTeleporTime > s_dwTeleportInterval)
+Gmerteb\proc\AutoHunt.cpp:154:					dwPrevTeleporTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:251:		/*static DWORD s_dwPrevForceAutoTick = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:254:		if (GetTickCount64() - s_dwPrevForceAutoTick > s_dwForceAutoInterval * 1000)
+Gmerteb\proc\AutoHunt.cpp:256:			s_dwPrevForceAutoTick = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:590:	if (GetTickCount64() + dwDelay > m_dwDelayTime)
+Gmerteb\proc\AutoHunt.cpp:591:		m_dwDelayTime = GetTickCount64() + dwDelay;
+Gmerteb\proc\AutoHunt.cpp:614:			m_dwMagicTeleportDelayTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:628:		if (GetTickCount64() - m_dwMagicTeleportDelayTime < m_dwMagicTeleportInterval)
+Gmerteb\proc\AutoHunt.cpp:649:			s_dwPrevMagicalMoveTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:667:			if (GetTickCount64() - s_dwPrevMagicalMoveTime > 300)
+Gmerteb\proc\AutoHunt.cpp:681:			if (pCurCell && nDistance > 1 && g_GameActor.GetAroundMonsterCount(pCurCell, 15) < nLimitMobCount && GetTickCount64() - s_dwPrevMagicalMoveTime > 300)
+Gmerteb\proc\AutoHunt.cpp:691:				if (pCurCell && GetTickCount64() - s_dwPrevMagicalMoveTime > 300 && pCurCell->get_CellY() < 21)
+Gmerteb\proc\AutoHunt.cpp:874:			s_dwPrepareMoveStartTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:932:		if (s_dwPrepareMoveStartTime > 0 && GetTickCount64() - s_dwPrepareMoveStartTime > 5000)
+Gmerteb\proc\AutoHunt.cpp:955:				s_dwFindMonsterStartTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1000:		/*if (GetTickCount64() - s_dwFindMonsterStartTime > 6000 || (pCurCell->get_CellY() == m_pTargetCell->get_CellY() && abs(pCurCell->get_CellX() - m_pTargetCell->get_CellX()) < 3))
+Gmerteb\proc\AutoHunt.cpp:1002:			s_dwFindMonsterStartTime = GetTickCount64();*/
+Gmerteb\proc\AutoHunt.cpp:1060:				m_dwMagicTeleportDelayTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1074:			if (GetTickCount64() - m_dwMagicTeleportDelayTime < m_dwMagicTeleportInterval)
+Gmerteb\proc\AutoHunt.cpp:1097:					dwLastLadderTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1098:				if (GetTickCount64() - dwLastLadderTime > 8 * 1000)
+Gmerteb\proc\AutoHunt.cpp:1101:					if (GetTickCount64() - dwLastLadderTime < 14 * 1000)
+Gmerteb\proc\AutoHunt.cpp:1103:						dwGoUpTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1114:					if (GetTickCount64() - dwGoUpTime > 3 * 1000)
+Gmerteb\proc\AutoHunt.cpp:1186:		if (GetTickCount64() - dwPrevTime < 3000)
+Gmerteb\proc\AutoHunt.cpp:1189:		dwPrevTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1194:		static QWORD dwPrevPickTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1195:		if (GetTickCount64() - dwPrevPickTime > 55 * 1000)
+Gmerteb\proc\AutoHunt.cpp:1198:			if (GetTickCount64() - dwPrevPickTime >= 60 * 1000)
+Gmerteb\proc\AutoHunt.cpp:1199:				dwPrevPickTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1239:	int nHuntTimePerHour = (GetTickCount64() - m_dwStartHuntTime) % (1000 * 60 * 60);
+Gmerteb\proc\AutoHunt.cpp:1295:			if (s_dwMixHuntStartTime > 0 && GetTickCount64() - s_dwMixHuntStartTime < s_dwMixHuntTime)
+Gmerteb\proc\AutoHunt.cpp:1304:					srand(GetTickCount64());
+Gmerteb\proc\AutoHunt.cpp:1322:						srand(GetTickCount64());
+Gmerteb\proc\AutoHunt.cpp:1356:				s_dwMixHuntStartTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1420:			m_dwMagicTeleportDelayTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1422:		if (GetTickCount64() - m_dwMagicTeleportDelayTime < 500)
+Gmerteb\proc\AutoHunt.cpp:1433:			s_dwPrevMagicalMoveTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1447:			s_dwLastHuntTime = GetTickCount64();
+Gmerteb\proc\AutoHunt.cpp:1453:			if (GetTickCount64() - s_dwPrevMagicalMoveTime > 1000)
+Gmerteb\proc\AutoHunt.cpp:1467:			if ((pCurCell && nDistance > 10 && nMobCount < 1 && GetTickCount64() - s_dwPrevMagicalMoveTime > 1000) ||
+Gmerteb\proc\AutoHunt.cpp:1468:				GetTickCount64() - s_dwLastHuntTime > 10 * 1000)
+Gmerteb\proc\AutoHunt.cpp:1478:				if (pCurCell && GetTickCount64() - s_dwPrevMagicalMoveTime > 1000 && pCurCell->get_CellY() < 21)
+Gmerteb\proc\AutoInit.cpp:40:	srand(GetTickCount64());
+Gmerteb\proc\AutoInit.cpp:64:			m_dwCalcStartTime = GetTickCount64();
+Gmerteb\proc\AutoInit.cpp:66:		if (GetTickCount64() - m_dwCalcStartTime < m_dwWaitTimeMiliSecond)
+Gmerteb\proc\AutoInit.cpp:128:				s_dwLastActionTime = GetTickCount64();
+Gmerteb\proc\AutoInit.cpp:130:			if (GetTickCount64() - s_dwLastActionTime > 60 * 1000)
+Gmerteb\proc\AutoLogin.cpp:213:	UINT_PTR dwCurTime = GetTickCount64();
+Gmerteb\proc\AutoLogin.cpp:220:	static QWORD qwLoginStartTick = GetTickCount64();
+Gmerteb\proc\AutoLogin.cpp:315:		if (qwLoginStartTick > 0 && GetTickCount64() - qwLoginStartTick > 20 * 1000)
+Gmerteb\proc\AutoLogin.cpp:319:			if (GetTickCount64() - qwPrevClickTick > 10 * 1000)
+Gmerteb\proc\AutoLogin.cpp:335:				qwPrevClickTick = GetTickCount64();
+Gmerteb\proc\AutoLogin.cpp:382:				s_dwTouchStartDisplayed = GetTickCount64();
+Gmerteb\proc\AutoLogin.cpp:387:			//if (GetTickCount64() - s_dwTouchStartDisplayed > 3 * 1000)
+Gmerteb\proc\AutoLogin.cpp:469:			if (m_dwEnterStartTime > 0 && GetTickCount64() - m_dwEnterStartTime > 60 * 1000)
+Gmerteb\proc\AutoLogin.cpp:472:				m_dwEnterStartTime = GetTickCount64();
+Gmerteb\proc\AutoLogin.cpp:794:		m_dwEnterStartTime = GetTickCount64();
+Gmerteb\proc\AutoLogin.cpp:1031:	if (GetTickCount64() + dwMicroDelay > m_dwDelayTime)
+Gmerteb\proc\AutoLogin.cpp:1032:		m_dwDelayTime = GetTickCount64() + dwMicroDelay;
+Gmerteb\proc\AutoMap.cpp:34:	if (GetTickCount64() - dwPrevTick < 10000)
+Gmerteb\proc\AutoMap.cpp:36:	dwPrevTick = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:117:	if (GetTickCount64() - dwPrevPartyInfoTime < 10 * 1000)
+Gmerteb\proc\AutoParty.cpp:119:	dwPrevPartyInfoTime = GetTickCount64();*/
+Gmerteb\proc\AutoParty.cpp:185:					g_dwPartyCheckTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:186:				if (GetTickCount64() - g_dwPartyCheckTime > g_dwPartyWaitLimit * 60 * 1000)
+Gmerteb\proc\AutoParty.cpp:232:				s_dwJoinStartTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:247:						s_dwAonePartyTick = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:248:					if (GetTickCount64() - s_dwAonePartyTick > g_SettingInfo.GetShared()->dwAlonePartyMin * 1000)
+Gmerteb\proc\AutoParty.cpp:282:		if (s_dwJoinStartTime > 0 && GetTickCount64() - s_dwJoinStartTime > 10 * 1000)
+Gmerteb\proc\AutoParty.cpp:606:	if (GetTickCount64() + dwMilliSec > g_dwSleepPartyTick)
+Gmerteb\proc\AutoParty.cpp:607:		g_dwSleepPartyTick = GetTickCount64() + dwMilliSec;
+Gmerteb\proc\AutoParty.cpp:677:	if (GetTickCount64() < g_dwSleepPartyTick)
+Gmerteb\proc\AutoParty.cpp:762:				s_dwPartyEnterTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:764:			if (GetTickCount64() - s_dwPartyEnterTime > 3000)
+Gmerteb\proc\AutoParty.cpp:766:				s_dwPartyEnterTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:782:							s_dwInvalidLeaderStartTick = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:783:						if (GetTickCount64() - s_dwInvalidLeaderStartTick < 10 * 1000)
+Gmerteb\proc\AutoParty.cpp:815:				if (GetTickCount64() - dwLastCheckTime > 2000)
+Gmerteb\proc\AutoParty.cpp:818:					dwLastCheckTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:826:				if (GetTickCount64() - dwCheckAutoMatchTime > 8000)
+Gmerteb\proc\AutoParty.cpp:835:						dwCheckAutoMatchTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:841:				static QWORD dwLastRestExpCheckTick = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:842:				if (GetTickCount64() - dwLastRestExpCheckTick > 5000)
+Gmerteb\proc\AutoParty.cpp:851:						dwLastRestExpCheckTick = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:874:				dwCheckAutoMatchTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:887:			dwCheckAutoMatchTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:906:			dwCheckAutoMatchTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1212:				if (m_dwLastCheckPartyTime == 0 || (m_dwLastCheckPartyTime > 0 && GetTickCount64() - m_dwLastCheckPartyTime > 60 * 1000))
+Gmerteb\proc\AutoParty.cpp:1244:				srand(GetTickCount64());
+Gmerteb\proc\AutoParty.cpp:1247:					dwFriendInviteTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1252:				if (GetTickCount64() - dwFriendInviteTime > nWaitTime)
+Gmerteb\proc\AutoParty.cpp:1284:				static QWORD dwLastRestExpCheckTick = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1285:				if (GetTickCount64() - dwLastRestExpCheckTick > 5000)
+Gmerteb\proc\AutoParty.cpp:1294:						dwLastRestExpCheckTick = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1356:				m_dwLastCheckPartyTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1378:				m_dwRquestSendTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1382:				if (GetTickCount64() - m_dwRquestSendTime > 7 * 1000)
+Gmerteb\proc\AutoParty.cpp:1399:					m_dwLastCheckPartyTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1518:				if (m_dwLastCheckPartyTime == 0 || (m_dwLastCheckPartyTime > 0 && GetTickCount64() - m_dwLastCheckPartyTime > 60 * 1000))
+Gmerteb\proc\AutoParty.cpp:1551:				srand(GetTickCount64());
+Gmerteb\proc\AutoParty.cpp:1554:					dwFriendInviteTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1559:				if (GetTickCount64() - dwFriendInviteTime > nWaitTime)
+Gmerteb\proc\AutoParty.cpp:1654:				m_dwLastCheckPartyTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1680:			m_dwLastCheckPartyTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1700:				m_dwRquestSendTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1704:				if (GetTickCount64() - m_dwRquestSendTime > 7 * 1000)
+Gmerteb\proc\AutoParty.cpp:1718:					m_dwLastCheckPartyTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1769:		if (GetTickCount64() - dwPrevCheckTime > 1000)
+Gmerteb\proc\AutoParty.cpp:1771:			dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoParty.cpp:1808:		if (GetTickCount64() - m_dwSendUserSearchTime > 4 * 1000)
+Gmerteb\proc\AutoPet.cpp:211:			srand(GetTickCount64());
+Gmerteb\proc\AutoPet.cpp:215:			m_dwLastPetCheckTime = GetTickCount64();* /
+Gmerteb\proc\AutoPet.cpp:217:		if (GetTickCount64() - m_dwLastPetCheckTime > m_dwPetEquipWaitTime)
+Gmerteb\proc\AutoPet.cpp:417:			m_dwLastPetCheckTime = GetTickCount64();
+Gmerteb\proc\AutoPet.cpp:434:		static DWORD s_dwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoPet.cpp:435:		if (GetTickCount64() - s_dwPrevCheckTick < 60 * 1000)
+Gmerteb\proc\AutoPet.cpp:437:		s_dwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoProtect.cpp:62:	if (GetTickCount64() - s_dwPrevCheckTime < 60 * 1000)
+Gmerteb\proc\AutoProtect.cpp:99:		s_dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoProtect.cpp:104:		s_dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoProtect.cpp:141:				if (g_Skill.m_dwLastSkillUseTime > 0 && GetTickCount64() - g_Skill.m_dwLastSkillUseTime < 800)
+Gmerteb\proc\AutoProtect.cpp:183:					if (g_Skill.m_dwLastSkillUseTime > 0 && GetTickCount64() - g_Skill.m_dwLastSkillUseTime < 800)
+Gmerteb\proc\AutoProtect.cpp:202:		if (GetTickCount64() - dwPrevCheckTime > 5 * 1000)
+Gmerteb\proc\AutoProtect.cpp:204:			dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoProtect.cpp:285:			s_dwStartCheckTick = GetTickCount64();
+Gmerteb\proc\AutoProtect.cpp:288:		if (GetTickCount64() - s_dwStartCheckTick < s_dwWaitTick * 1000)
+Gmerteb\proc\AutoQuest.cpp:44:	if (GetTickCount64() - s_dwLastCheckTime < 3000)
+Gmerteb\proc\AutoQuest.cpp:46:	s_dwLastCheckTime = GetTickCount64();
+Gmerteb\proc\AutoQuest.cpp:128:		s_dwAutoPlayLastTime = GetTickCount64();
+Gmerteb\proc\AutoQuest.cpp:142:		s_dwAutoPlayLastTime = GetTickCount64();
+Gmerteb\proc\AutoQuest.cpp:146:		if (s_dwAutoPlayLastTime == 0 || GetTickCount64() - s_dwAutoPlayLastTime > 25 * 1000)
+Gmerteb\proc\AutoQuest.cpp:150:			s_dwAutoPlayLastTime = GetTickCount64();
+Gmerteb\proc\AutoQuest.cpp:161:	QWORD dwCurTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:248:		/*static DWORD dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:249:		if (GetTickCount64() - dwPrevCheckTime < 60 * 1000)
+Gmerteb\proc\AutoShop.cpp:251:		dwPrevCheckTime = GetTickCount64();*/
+Gmerteb\proc\AutoShop.cpp:358:		QWORD dwCurTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:383:	static QWORD s_dwPrevRecvPostTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:389:	if (g_SettingInfo.GetMajor()->bRecvPost == 1 && GetTickCount64() - s_dwPrevRecvPostTime > s_dwRecvPostInterval * 1000)
+Gmerteb\proc\AutoShop.cpp:392:		s_dwPrevRecvPostTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:449:		static QWORD s_qwLastCheckTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:450:		if (GetTickCount64() - s_qwLastCheckTick < 60 * 1000)
+Gmerteb\proc\AutoShop.cpp:452:		s_qwLastCheckTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:566:		static QWORD dwPrevTryTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:567:		if (GetTickCount64() - dwPrevTryTime > 10 * 1000)
+Gmerteb\proc\AutoShop.cpp:613:			dwPrevTryTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:655:				((g_InvenInfo.GetInvenSize() <= g_InvenInfo.GetInvenNumerableItemCount() + GD_INVEN_FULL_DETECT_SLOT_COUNT) && GetTickCount64() - m_dwPrevSellTick > 5 * 60 * 1000))
+Gmerteb\proc\AutoShop.cpp:859:				m_dwPrevSellTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:1260:		if (dwHaltDetectTime == 0) dwHaltDetectTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:1261:		if (GetTickCount64() - dwHaltDetectTime > 60 * 1000)
+Gmerteb\proc\AutoShop.cpp:1568:		if (GetTickCount64() - m_dwLastAbrasiveSellTick < 5 * 60 * 1000)
+Gmerteb\proc\AutoShop.cpp:1688:		m_dwLastAbrasiveSellTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:1970:	if (GetTickCount64() - dwPrevSkillUpTime < 10 * 1000)
+Gmerteb\proc\AutoShop.cpp:1973:	dwPrevSkillUpTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:2156:	static QWORD s_dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:2157:	if (GetTickCount64() - s_dwPrevCheckTime < 5 * 1000)
+Gmerteb\proc\AutoShop.cpp:2159:	s_dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:2254:	srand(GetTickCount64());
+Gmerteb\proc\AutoShop.cpp:2744:			if (GetTickCount64() - s_dwPrevCheckTime < 20 * 1000)
+Gmerteb\proc\AutoShop.cpp:2746:			s_dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:2885:		if (GetTickCount64() - dwStaticPrevOpen < 20 * 1000)
+Gmerteb\proc\AutoShop.cpp:2887:		dwStaticPrevOpen = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3030:		if (GetTickCount64() - s_dwPrevCheckTime < 20 * 1000)
+Gmerteb\proc\AutoShop.cpp:3032:		s_dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3147:		if (GetTickCount64() - s_dwLastOpenTime < 20 * 1000)
+Gmerteb\proc\AutoShop.cpp:3149:		s_dwLastOpenTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3195:		s_dwLastOpenTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3209:	if (GetTickCount64() - qwPrevBuyTick < 10 * 1000)
+Gmerteb\proc\AutoShop.cpp:3211:	qwPrevBuyTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3234:	if (GetTickCount64() - s_dwPrevTick < s_dwInterval)
+Gmerteb\proc\AutoShop.cpp:3236:	s_dwPrevTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3685:	if (GetTickCount64() - dwPrevCheckTime < 10 * 1000)
+Gmerteb\proc\AutoShop.cpp:3687:	dwPrevCheckTime = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3703:	static QWORD s_qwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3709:		if (GetTickCount64() - s_qwPrevCheckTick < 60 * 1000)
+Gmerteb\proc\AutoShop.cpp:3711:		s_qwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3940:	static QWORD s_qwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3947:		if (GetTickCount64() - s_qwPrevCheckTick < 60 * 1000)
+Gmerteb\proc\AutoShop.cpp:3949:		s_qwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoShop.cpp:3973:			s_qwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:230:				m_aryCoolReleaseTime[i] = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:280:			m_aryUseSkillTime[i] = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:285:		if ((GetTickCount64() - m_aryUseSkillTime[i]) < dwInterval)
+Gmerteb\proc\AutoSkill.cpp:339:				dwStartTime = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:344:		if (dwStartTime > 0 && GetTickCount64() - dwStartTime >= dwSkillUseInterval * 1000)
+Gmerteb\proc\AutoSkill.cpp:412:	srand(GetTickCount64());
+Gmerteb\proc\AutoSkill.cpp:418:		if (GetTickCount64() - s_dwLastSkillUseTime > s_dwSkillWaitTime && g_AutoSkill.UseRandomSlotSkill() == Proc_Return)
+Gmerteb\proc\AutoSkill.cpp:436:			s_dwLastSkillUseTime = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:485:					if (pSkillInfo != NULL && /*m_aryCoolReleaseTime[nIndex] > 0 && GetTickCount64() - m_aryCoolReleaseTime[nIndex] > 2000 && */
+Gmerteb\proc\AutoSkill.cpp:488:						if (g_Skill.IsUseableSkill(pSkillInfo) == TRUE && GetTickCount64() - m_aryUseSkillTime[nIndex] >= pSkill->dwSkillInterval)
+Gmerteb\proc\AutoSkill.cpp:496:									m_aryUseSkillTime[nIndex] = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:504:									m_aryUseSkillTime[nIndex] = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:573:			if (GetTickCount64() - m_aryUseSkillTime[i] < 20 * 1000)
+Gmerteb\proc\AutoSkill.cpp:627:						m_aryUseSkillTime[nIndex] = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:637:						m_aryUseSkillTime[nIndex] = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:665:	if (s_dwPrevSikilUseTime > 0 && GetTickCount64() - s_dwPrevSikilUseTime < s_dwSkillUseInterval)
+Gmerteb\proc\AutoSkill.cpp:693:						s_dwPrevSikilUseTime = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:702:						s_dwPrevSikilUseTime = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:1006:		static QWORD qwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoSkill.cpp:1007:		if (GetTickCount64() - qwPrevCheck > 5 * 60 * 1000)
+Gmerteb\proc\AutoSkill.cpp:1009:			qwPrevCheck = GetTickCount64();
+Gmerteb\proc\AutoStarForce.cpp:374:			m_dwUserSearchTime = GetTickCount64();
+Gmerteb\proc\AutoStarForce.cpp:388:		if (GetTickCount64() - m_dwUserSearchTime > 4 * 1000)
+Gmerteb\proc\AutoStarForce.cpp:407:			m_dwUserRequestSendTime = GetTickCount64();
+Gmerteb\proc\AutoStarForce.cpp:430:		m_dwUserRequestSendTime = GetTickCount64();
+Gmerteb\proc\AutoStarForce.cpp:454:		if (GetTickCount64() - m_dwUserRequestSendTime > 10 * 1000)
+Gmerteb\proc\AutoStarForce.cpp:526:			if (GetTickCount64() - qwPrevCheckTick > 15 * 1000)
+Gmerteb\proc\AutoStarForce.cpp:528:				qwPrevCheckTick = GetTickCount64();
+Gmerteb\proc\AutoStarForce.cpp:563:								s_dwAonePartyTick = GetTickCount64();
+Gmerteb\proc\AutoStarForce.cpp:564:							if (GetTickCount64() - s_dwAonePartyTick > g_SettingInfo.GetShared()->dwAlonePartyMin * 1000)
+Gmerteb\proc\AutoStarForce.cpp:587:					pRotData->qwAutoExpireTime = GetTickCount64() + GetAutoPlayTime() * 1000;
+Gmerteb\proc\AutoTreasureBoxOnce.cpp:120:		if (m_dwLastPickTime > 0 && GetTickCount64() - m_dwLastPickTime < 60 * 1000)
+Gmerteb\proc\AutoTreasureBoxOnce.cpp:195:			m_dwLastPickTime = GetTickCount64() + 10 * 60 * 1000;
+Gmerteb\proc\AutoTreasureBoxOnce.cpp:296:		m_dwLastPickTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoDimension.cpp:111:				s_dwDungeonEnterTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoDimension.cpp:113:			if (g_DimensionInvade.IsHuntFinish() == TRUE /*|| g_DimensionInvade.IsDie() || GetTickCount64() - s_dwDungeonEnterTime > 7 * 60 * 1000*/)
+Gmerteb\proc\dungeon\AutoElite.cpp:377:				s_dwNoMonsterTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoElite.cpp:382:		if (s_dwNoMonsterTime > 0 && GetTickCount64() - s_dwNoMonsterTime > 2 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoEpisode.cpp:110:				m_dwDungeonStartTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoEpisode.cpp:116:				if (m_dwDungeonStartTime > 0 && GetTickCount64() - m_dwDungeonStartTime > 5 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoEpisode.cpp:131:			if (bTimeout == FALSE && m_dwDungeonStartTime > 0 && GetTickCount64() - m_dwDungeonStartTime > 30 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoEpisode.cpp:370:			if (m_dwDungeonStartTime > 0 && GetTickCount64() - m_dwDungeonStartTime > 5 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoEpisode.cpp:382:			if (m_dwDungeonStartTime > 0 && GetTickCount64() - m_dwDungeonStartTime > 5 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoEpisode.cpp:389:		if (bTimeout == FALSE && m_dwDungeonStartTime > 0 && GetTickCount64() - m_dwDungeonStartTime > 30 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoEpisode.cpp:417:			srand(GetTickCount64());
+Gmerteb\proc\dungeon\AutoEpisode.cpp:445:					s_dwNoMobStartTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoEpisode.cpp:446:				if (GetTickCount64() - s_dwNoMobStartTime > 15 * 1000)
+Gmerteb\proc\dungeon\AutoEpisode.cpp:532:						s_dwNoMobStartTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoEvolving.cpp:97:				s_dwDungeonEnterTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoEvolving.cpp:99:			if (g_EvolvingSystem.IsHuntFinish() == TRUE || GetTickCount64() - s_dwDungeonEnterTime > 6 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoExpedition.cpp:204:		if (GetTickCount64() - g_dwSendCharacInfoTime > 7 * 1000)
+Gmerteb\proc\dungeon\AutoExpedition.cpp:207:			g_dwSendCharacInfoTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoExpedition.cpp:269:					s_dwDungeonEnterTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoExpedition.cpp:271:				if (GetTickCount64() - s_dwDungeonEnterTime < 3000)
+Gmerteb\proc\dungeon\AutoExpedition.cpp:277:				else if (GetTickCount64() - s_dwDungeonEnterTime < 5000)
+Gmerteb\proc\dungeon\AutoExpedition.cpp:282:				else if(GetTickCount64() - s_dwDungeonEnterTime > 8000 && GetTickCount64() - s_dwDungeonEnterTime < 2 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoExpedition.cpp:290:				if (GetTickCount64() - s_dwDungeonEnterTime > 8000)
+Gmerteb\proc\dungeon\AutoExpedition.cpp:306:				if (GetTickCount64() - s_dwDungeonEnterTime > 3 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoExpedition.cpp:319:				g_dwPartyMatchStartTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoExpedition.cpp:320:			if (GetTickCount64() - g_dwPartyMatchStartTime > 6 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoMini.cpp:97:			dwEnterPopupShowTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoMini.cpp:98:		if (GetTickCount64() - dwEnterPopupShowTime > 40 * 1000)
+Gmerteb\proc\dungeon\AutoMini.cpp:100:			dwEnterPopupShowTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoMonster.cpp:114:				s_dwWaitStartTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoMonster.cpp:119:				if (dwMemberCount >= g_SettingInfo.GetDungeon()->dwMonsterPerson || GetTickCount64() - s_dwWaitStartTime > 30 * 1000)
+Gmerteb\proc\dungeon\AutoPyramid.cpp:113:				s_dwWaitStartTime = GetTickCount64();
+Gmerteb\proc\dungeon\AutoPyramid.cpp:119:				if ((dwMemberCount >= 2 && dwMemberCount >= g_SettingInfo.GetDungeon()->dwPyramidPerson) || GetTickCount64() - s_dwWaitStartTime > 3 * 60 * 1000)
+Gmerteb\proc\dungeon\AutoYard.cpp:100:			static QWORD dwCheckTick = GetTickCount64();
+Gmerteb\proc\dungeon\AutoYard.cpp:101:			if (GetTickCount64() - dwCheckTick > 10 * 1000)
+Gmerteb\proc\dungeon\AutoYard.cpp:103:				dwCheckTick = GetTickCount64();
+Gmerteb\proc\JewelCombine.cpp:341:			if(GetTickCount64() - s_qwMoneyLackTick > 30 * 60 * 1000)
+Gmerteb\proc\JewelCombine.cpp:453:				s_qwMoneyLackTick = GetTickCount64();
+Gmerteb\proc\Schedule.cpp:86:			if (GetTickCount64() - dwPrevLogTime > 20 * 1000)
+Gmerteb\proc\Schedule.cpp:89:				dwPrevLogTime = GetTickCount64();
+Gmerteb\proc\StealSkill.cpp:383:	srand(GetTickCount64());
+Gmerteb\proc\Violetta.cpp:125:		dwActivateTick = GetTickCount64();
+Gmerteb\proc\Violetta.cpp:128:	if (dwActivateTick > 0 && GetTickCount64() - dwActivateTick > dwInterval)

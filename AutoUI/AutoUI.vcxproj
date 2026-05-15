@@ -1,0 +1,578 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Product|Win32">
+      <Configuration>Product</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Product|x64">
+      <Configuration>Product</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{61790637-5CC6-42E2-9CA7-1ED7DBCDF9B7}</ProjectGuid>
+    <RootNamespace>AutoUI</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <Keyword>MFCProj</Keyword>
+    <ProjectName>MproUI</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Product|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Product|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Product|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Product|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <IntDir>$(SolutionDir)_intermediate\$(ProjectName)\$(Configuration)\</IntDir>
+    <TargetName>Mpro</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <IntDir>$(SolutionDir)_intermediate\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <IntDir>$(SolutionDir)_intermediate\$(ProjectName)\$(Configuration)\</IntDir>
+    <TargetName>Mpro</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Product|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <IntDir>$(SolutionDir)_intermediate\$(ProjectName)\$(Configuration)\</IntDir>
+    <TargetName>Mpro</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <IntDir>$(SolutionDir)_intermediate\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Product|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\</OutDir>
+    <IntDir>$(SolutionDir)_intermediate\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\AutoEngine\jni\global</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+      <OutputFile>$(OutDir)Mpro.exe</OutputFile>
+      <StackReserveSize>
+      </StackReserveSize>
+      <AdditionalLibraryDirectories>../Packer/VMP/Lib/Windows</AdditionalLibraryDirectories>
+      <GenerateMapFile>true</GenerateMapFile>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <MapFileName>
+      </MapFileName>
+      <AssemblyDebug>true</AssemblyDebug>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\common</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AssemblyDebug>false</AssemblyDebug>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>Disabled</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\AutoEngine\jni\global</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OutputFile>$(OutDir)Mpro.exe</OutputFile>
+      <StackReserveSize>
+      </StackReserveSize>
+      <AdditionalLibraryDirectories>../Packer/VMP/Lib/Windows</AdditionalLibraryDirectories>
+      <GenerateMapFile>true</GenerateMapFile>
+      <AssemblyDebug>true</AssemblyDebug>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Product|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_PRODUCT;NDEBUG;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_WARNINGS;VM_COMPILE_PROTECT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\AutoEngine\jni\global</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OutputFile>$(OutDir)Mpro.exe</OutputFile>
+      <StackReserveSize>
+      </StackReserveSize>
+      <AdditionalLibraryDirectories>../Packer/VMP/Lib/Windows</AdditionalLibraryDirectories>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>
+      </MapFileName>
+      <LargeAddressAware>true</LargeAddressAware>
+      <AssemblyDebug>true</AssemblyDebug>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Message>
+      </Message>
+      <Command>../makezip.bat</Command>
+    </PostBuildEvent>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\common</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AssemblyDebug>false</AssemblyDebug>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Product|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;_PRODUCT;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\common</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AssemblyDebug>false</AssemblyDebug>
+    </Link>
+    <Midl>
+      <MkTypLibCompatible>false</MkTypLibCompatible>
+      <ValidateAllParameters>true</ValidateAllParameters>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </Midl>
+    <ResourceCompile>
+      <Culture>0x0412</Culture>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>../PackAutoUI.bat</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <Text Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\AuthC\ConfigManager.h" />
+    <ClInclude Include="..\AuthC\md5.h" />
+    <ClInclude Include="..\AuthC\rc4.h" />
+    <ClInclude Include="..\AuthC\Verify.h" />
+    <ClInclude Include="..\AuthC\VerifyRequest.h" />
+    <ClInclude Include="..\AutoEngine\jni\global\data.h" />
+    <ClInclude Include="..\AutoEngine\jni\global\protocal.h" />
+    <ClInclude Include="..\AutoEngine\jni\global\struct.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnManager.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnManagerProfile.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTrait.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitCombo.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitDateTime.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitEdit.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitImage.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitText.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitVisitor.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlEx.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlGroups.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTrait.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitText.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitVisitor.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitXP.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\EasyListCtrl.h" />
+    <ClInclude Include="..\CommonUI\CGridListCtrlEx\ViewConfigSection.h" />
+    <ClInclude Include="..\CommonUI\ChildPageDlg.h" />
+    <ClInclude Include="..\CommonUI\ColorButton.h" />
+    <ClInclude Include="..\CommonUI\ColorEdit.h" />
+    <ClInclude Include="..\CommonUI\ColorListBox.h" />
+    <ClInclude Include="..\CommonUI\CustomControls\EditCell.h" />
+    <ClInclude Include="..\CommonUI\CustomControls\ListCtrl.h" />
+    <ClInclude Include="..\CommonUI\CustomControls\ListCtrlEx.h" />
+    <ClInclude Include="..\CommonUI\CustomControls\ListCtrlExEdit.h" />
+    <ClInclude Include="..\CommonUI\CustomControls\MyComboBox.h" />
+    <ClInclude Include="..\CommonUI\CustomControls\ReportCtrl.h" />
+    <ClInclude Include="..\CommonUI\CustomHeader.h" />
+    <ClInclude Include="..\CommonUI\EnBitmap.h" />
+    <ClInclude Include="..\CommonUI\TransparentStatic.h" />
+    <ClInclude Include="..\common\ApiCaller.h" />
+    <ClInclude Include="..\common\BaseFunc.h" />
+    <ClInclude Include="..\common\BaseType.h" />
+    <ClInclude Include="..\common\BaseVariable.h" />
+    <ClInclude Include="..\common\BombAction.h" />
+    <ClInclude Include="..\common\CheckEnv.h" />
+    <ClInclude Include="..\common\CryString.h" />
+    <ClInclude Include="..\common\dbg.h" />
+    <ClInclude Include="..\common\define.h" />
+    <ClInclude Include="..\common\Emulater.h" />
+    <ClInclude Include="..\common\HardDriveSerialNumer.h" />
+    <ClInclude Include="..\common\json\allocator.h" />
+    <ClInclude Include="..\common\json\assertions.h" />
+    <ClInclude Include="..\common\json\config.h" />
+    <ClInclude Include="..\common\json\forwards.h" />
+    <ClInclude Include="..\common\json\json.h" />
+    <ClInclude Include="..\common\json\json_features.h" />
+    <ClInclude Include="..\common\json\json_tool.h" />
+    <ClInclude Include="..\common\json\reader.h" />
+    <ClInclude Include="..\common\json\value.h" />
+    <ClInclude Include="..\common\json\version.h" />
+    <ClInclude Include="..\common\json\writer.h" />
+    <ClInclude Include="..\common\network\ManagerRequest.h" />
+    <ClInclude Include="..\common\network\MClientSocket.h" />
+    <ClInclude Include="..\common\network\MPacketParser.h" />
+    <ClInclude Include="..\common\network\MProtocal.h" />
+    <ClInclude Include="..\common\NTProcessInfo.h" />
+    <ClInclude Include="..\common\SF_StrConv.h" />
+    <ClInclude Include="..\common\StringDefine.h" />
+    <ClInclude Include="..\common\tinyxml2.h" />
+    <ClInclude Include="..\common\VMP.h" />
+    <ClInclude Include="..\common\winhttp\WinHttpClient.h" />
+    <ClInclude Include="AuctionDlg.h" />
+    <ClInclude Include="AutoManager.h" />
+    <ClInclude Include="AutoUI.h" />
+    <ClInclude Include="AutoUIDlg.h" />
+    <ClInclude Include="CAccountDlg.h" />
+    <ClInclude Include="COpenAuctionDlg.h" />
+    <ClInclude Include="DebugDlg.h" />
+    <ClInclude Include="DungeonDlg.h" />
+    <ClInclude Include="FolderDlg.h" />
+    <ClInclude Include="ForgeDlg.h" />
+    <ClInclude Include="HuntDlg.h" />
+    <ClInclude Include="ItemDlg.h" />
+    <ClInclude Include="LookupManager.h" />
+    <ClInclude Include="MajorDlg.h" />
+    <ClInclude Include="MiniDump.h" />
+    <ClInclude Include="MoreSettingDlg.h" />
+    <ClInclude Include="MultiSettingDlg.h" />
+    <ClInclude Include="NameManager.h" />
+    <ClInclude Include="network\AClientSocket.h" />
+    <ClInclude Include="network\AServerSocket.h" />
+    <ClInclude Include="network\Parser.h" />
+    <ClInclude Include="notice.h" />
+    <ClInclude Include="PartyDlg.h" />
+    <ClInclude Include="PartyStarforceDlg.h" />
+    <ClInclude Include="Resource.h" />
+    <ClInclude Include="ScheduleDlg.h" />
+    <ClInclude Include="SettingDlg.h" />
+    <ClInclude Include="ShopBuyDlg.h" />
+    <ClInclude Include="SkillDlg.h" />
+    <ClInclude Include="SocketManager.h" />
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="targetver.h" />
+    <ClInclude Include="WorldHuntDlg.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\AuthC\ConfigManager.cpp" />
+    <ClCompile Include="..\AuthC\md5.cpp" />
+    <ClCompile Include="..\AuthC\rc4.cpp" />
+    <ClCompile Include="..\AuthC\VerifyRequest.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnManagerProfile.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitCombo.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitDateTime.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitEdit.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitImage.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridColumnTraitText.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlEx.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridListCtrlGroups.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitText.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\CGridRowTraitXP.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\EasyListCtrl.cpp" />
+    <ClCompile Include="..\CommonUI\CGridListCtrlEx\ViewConfigSection.cpp" />
+    <ClCompile Include="..\CommonUI\ChildPageDlg.cpp" />
+    <ClCompile Include="..\CommonUI\ColorButton.cpp" />
+    <ClCompile Include="..\CommonUI\ColorEdit.cpp" />
+    <ClCompile Include="..\CommonUI\ColorListBox.cpp" />
+    <ClCompile Include="..\CommonUI\CustomControls\EditCell.cpp" />
+    <ClCompile Include="..\CommonUI\CustomControls\ListCtrl.cpp" />
+    <ClCompile Include="..\CommonUI\CustomControls\ListCtrlEx.cpp" />
+    <ClCompile Include="..\CommonUI\CustomControls\ListCtrlExEdit.cpp" />
+    <ClCompile Include="..\CommonUI\CustomControls\MyComboBox.cpp" />
+    <ClCompile Include="..\CommonUI\CustomControls\ReportCtrl.cpp" />
+    <ClCompile Include="..\CommonUI\CustomHeader.cpp" />
+    <ClCompile Include="..\CommonUI\EnBitmap.cpp" />
+    <ClCompile Include="..\CommonUI\TransparentStatic.cpp" />
+    <ClCompile Include="..\common\ApiCaller.cpp" />
+    <ClCompile Include="..\common\BaseFunc.cpp" />
+    <ClCompile Include="..\common\BaseType.cpp" />
+    <ClCompile Include="..\common\BaseVariable.cpp" />
+    <ClCompile Include="..\common\BombAction.cpp" />
+    <ClCompile Include="..\common\CheckEnv.cpp" />
+    <ClCompile Include="..\common\CryString.cpp" />
+    <ClCompile Include="..\common\dbg.cpp" />
+    <ClCompile Include="..\common\Emulater.cpp" />
+    <ClCompile Include="..\common\HardDriveSerialNumer.cpp" />
+    <ClCompile Include="..\common\json\json_reader.cpp" />
+    <ClCompile Include="..\common\json\json_value.cpp" />
+    <ClCompile Include="..\common\json\json_writer.cpp" />
+    <ClCompile Include="..\common\network\ManagerRequest.cpp" />
+    <ClCompile Include="..\common\network\MClientSocket.cpp" />
+    <ClCompile Include="..\common\network\MPacketParser.cpp" />
+    <ClCompile Include="..\common\network\MProtocal.cpp" />
+    <ClCompile Include="..\common\NTProcessInfo.cpp" />
+    <ClCompile Include="..\common\SF_StrConv.cpp" />
+    <ClCompile Include="..\common\StringDefine.cpp" />
+    <ClCompile Include="..\common\tinyxml2.cpp" />
+    <ClCompile Include="AuctionDlg.cpp" />
+    <ClCompile Include="AutoManager.cpp" />
+    <ClCompile Include="AutoUI.cpp" />
+    <ClCompile Include="AutoUIDlg.cpp" />
+    <ClCompile Include="CAccountDlg.cpp" />
+    <ClCompile Include="COpenAuctionDlg.cpp" />
+    <ClCompile Include="DebugDlg.cpp" />
+    <ClCompile Include="DungeonDlg.cpp" />
+    <ClCompile Include="FolderDlg.cpp" />
+    <ClCompile Include="ForgeDlg.cpp" />
+    <ClCompile Include="HuntDlg.cpp" />
+    <ClCompile Include="ItemDlg.cpp" />
+    <ClCompile Include="LookupManager.cpp" />
+    <ClCompile Include="MajorDlg.cpp" />
+    <ClCompile Include="MiniDump.cpp" />
+    <ClCompile Include="MoreSettingDlg.cpp" />
+    <ClCompile Include="MultiSettingDlg.cpp" />
+    <ClCompile Include="NameManager.cpp" />
+    <ClCompile Include="network\AClientSocket.cpp" />
+    <ClCompile Include="network\AServerSocket.cpp" />
+    <ClCompile Include="network\Parser.cpp" />
+    <ClCompile Include="notice.cpp" />
+    <ClCompile Include="PartyDlg.cpp" />
+    <ClCompile Include="PartyStarforceDlg.cpp" />
+    <ClCompile Include="ScheduleDlg.cpp" />
+    <ClCompile Include="SettingDlg.cpp" />
+    <ClCompile Include="ShopBuyDlg.cpp" />
+    <ClCompile Include="SkillDlg.cpp" />
+    <ClCompile Include="SocketManager.cpp" />
+    <ClCompile Include="stdafx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Product|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Product|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="WorldHuntDlg.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="AutoUI.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\AuthC\Authc.dll" />
+    <Xml Include="res\AssetBundle.xml" />
+    <Xml Include="res\AssetBundle_table.xml" />
+    <Xml Include="res\global.xml" />
+    <Xml Include="res\npsns_empty.xml" />
+    <None Include="..\bin\mboost.exe" />
+    <None Include="..\bin\nox_bin\AutoEngine\armeabi-v7a\FZG" />
+    <None Include="..\bin\nox_bin\Inject\x86\inject" />
+    <None Include="res\hosts" />
+    <None Include="res\idr_bina.bin" />
+    <None Include="res\AutoUI.rc2" />
+    <None Include="..\bin\nox_bin\AutoEngine\armeabi-v7a\libpnet.so" />
+    <None Include="..\bin\nox_bin\Bridge\x86\libvcore.so" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\AutoUI.ico" />
+    <Image Include="res\OffImg.bmp" />
+    <Image Include="res\OnImg.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\bin\nox_bin\AutoEngine\armeabi-v7a\libwebsock.so" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+  <ProjectExtensions>
+    <VisualStudio>
+      <UserProperties _x007B_8856F961-340A-11D0-A96B-00C04FD705A2_x007D_="CNotice" RESOURCE_FILE="AutoUI.rc" />
+    </VisualStudio>
+  </ProjectExtensions>
+</Project>

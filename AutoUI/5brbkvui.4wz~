@@ -1,0 +1,4610 @@
+﻿#include "stdafx.h"
+#include "AutoManager.h"
+#include "AutoUI.h"
+#include "AutoUIDlg.h"
+#include "NameManager.h"
+#include "SocketManager.h"
+#include "../common/SF_StrConv.h"
+#include "config.h"
+#include "../common/CryString.h"
+#include "../common/VMP.h"
+#include "../AuthC/ConfigManager.h"
+#include "../AuthC/VerifyRequest.h"
+#include "../AuthC/md5.h"
+#include "../common/Emulater.h"
+#include "../common/tinyxml2.h"
+#include "../common/json/json.h"
+#include <iostream>
+#include <tlhelp32.h>
+#include <Psapi.h>
+
+#ifdef _DEBUG
+#define new DEBUG_NEW
+#endif
+
+#pragma warning(disable : 4996)
+
+CMutex g_pPushEngineThreadLock;
+
+CAutoManager::CAutoManager()
+{
+	m_nEmulatorType = e_EmulatorType_Momo;
+	m_strEmulatorPath = _T("");
+}
+
+
+CAutoManager::~CAutoManager()
+{
+	CleanClientInfo();
+}
+
+void CAutoManager::SetEmulatorType(E_EmulatorType nType)
+{
+	m_nEmulatorType = nType;
+}
+
+E_EmulatorType CAutoManager::GetEmulatorType()
+{
+	return m_nEmulatorType;
+}
+
+void CAutoManager::SetEmulatorPath(CString strPath)
+{
+	m_strEmulatorPath = strPath;
+}
+
+CString CAutoManager::GetEmulatorPath()
+{
+	return m_strEmulatorPath;
+}
+
+void CAutoManager::ChangeEmulatorCpuInfo(int nEmulNo)
+{
+#if 1
+	CString strSecretPath = GetSecretDirectoryPath();
+	gCryString(GD_STR_CHANGE_CPU_BAT_FILE_NAME);
+	CString strBatName = g_strGD_STR_CHANGE_CPU_BAT_FILE_NAME;
+	strSecretPath.Append(strBatName);
+
+	DeleteFile(strSecretPath);
+
+	gCryString(GD_STR_VM_EMUL_VM_NAME);
+	CString strVMFormat = g_strGD_STR_VM_EMUL_VM_NAME;
+
+	CFile pFile;
+	pFile.Open(strSecretPath, CFile::modeCreate | CFile::modeWrite, NULL);
+	CString strContent;
+	strContent.Format(strVMFormat.GetBuffer(), nEmulNo + 1);
+	strContent.Append(_T("\r\n"));
+
+	CString strShell = _T("");
+	int nCpuNo = rand() % 4;
+	if (nCpuNo == 0)
+	{
+		gCryString(GD_STR_CHANGE_CPU_Snapdragon_MSM8974);
+		CString strTemp = g_strGD_STR_CHANGE_CPU_Snapdragon_MSM8974;
+		strShell = strTemp;
+	}
+	else if (nCpuNo == 1)
+	{
+		gCryString(GD_STR_CHANGE_CPU_Snapdragon_MSM8994);
+		CString strTemp = g_strGD_STR_CHANGE_CPU_Snapdragon_MSM8994;
+		strShell = strTemp;
+	}
+	else if (nCpuNo == 2)
+	{
+		gCryString(GD_STR_CHANGE_CPU_Snapdragon_MSM8996);
+		CString strTemp = g_strGD_STR_CHANGE_CPU_Snapdragon_MSM8996;
+		strShell = strTemp;
+	}
+	else if (nCpuNo == 3)
+	{
+		gCryString(GD_STR_CHANGE_CPU_Snapdragon_MSM8998);
+		CString strTemp = g_strGD_STR_CHANGE_CPU_Snapdragon_MSM8998;
+		strShell = strTemp;
+	}
+// 	gCryString(GD_STR_CHANGE_CPU_SHELL);
+// 	CString strShell = g_strGD_STR_CHANGE_CPU_SHELL;
+	strContent.Append(strShell);
+
+	char szShell[2048] = { 0, };
+	SF_UnicodeToUtf8(szShell, strContent.GetBuffer());
+
+	pFile.Write(szShell, strlen(szShell) * sizeof(char));
+
+	pFile.Close();
+
+	CString strOpen = _T("open");
+	ShellExecute(NULL, strOpen.GetBuffer(), strSecretPath.GetBuffer(), NULL, NULL, SW_HIDE);
+
+	Sleep(2000);
+#else
+	CLIENT_INFO* pClientInfo = GetClientInfo(nEmulNo);
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		CString strCmd;
+		CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+		gCryString(GD_STR_CHANGE_CPU_INFO);
+		CString strChange = g_strGD_STR_CHANGE_CPU_INFO;
+		strCmd.Format(strChange,
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, _T("open"), _T("cmd.exe"), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(1000);
+	}
+#endif
+}
+
+BOOL CAutoManager::IsHostFileFixed(int nGameNo)
+{
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	DWORD dwPort = pClientInfo->dwPortNo;
+
+	WCHAR wszCmd[512];
+	memset(wszCmd, 0, sizeof(wszCmd));
+
+	WCHAR* wszDeviceName = L"127.0.0.1:";
+	if (dwPort < 62001 && dwPort % 2 == 0)
+		wszDeviceName = L"emulator-";
+
+	wsprintf(wszCmd, L"adb -s %s%d shell cat /system/etc/hosts",
+		m_wszAdbName,
+		wszDeviceName,
+		dwPort);
+	CString strResult = GetAdbPipeResult(wszCmd, m_wszAdbPath);
+	return strResult.Find(_T("log.ngsm.nexon.com")) > -1;
+}
+
+BOOL CAutoManager::CheckAdbProcessError(BOOL bTerminateAll/*=FALSE*/)
+{
+	_VM_BEGIN_("CheckAdbProcessError");
+	BOOL bError = FALSE;
+
+	if (bTerminateAll == FALSE)
+	{
+		static DWORD64 qwPrevCheckTime = 0;
+		if (GetTickCount64() - qwPrevCheckTime < 20 * 1000)
+			return bError;
+		qwPrevCheckTime = GetTickCount64();
+	}
+
+	int nAdbCount = 0;
+	HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+
+	gCryString(GD_STR_ADB_EXE_NAME);
+	CString strAdbName = g_strGD_STR_ADB_EXE_NAME;
+	CString strNoxAdbName = _T("nox_adb.exe");
+
+	if (hSnapshot != NULL)
+	{
+		PROCESSENTRY32 pe32;
+		pe32.dwSize = sizeof(PROCESSENTRY32);
+
+		if (Process32First(hSnapshot, &pe32) == TRUE)
+		{
+			do
+			{
+				CString sCurExeFile = pe32.szExeFile;
+				sCurExeFile.MakeLower();
+
+				if (sCurExeFile == strAdbName || sCurExeFile == strNoxAdbName)
+				{
+					nAdbCount++;
+				}
+			} while (Process32Next(hSnapshot, &pe32) == TRUE);
+		}
+		CloseHandle(hSnapshot);
+	}
+
+	int nBase = 2;
+	if (bTerminateAll == TRUE)
+		nBase = 1;
+
+	if (nAdbCount >= nBase)
+	{
+		hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+
+		if (hSnapshot != NULL)
+		{
+			PROCESSENTRY32 pe32;
+			pe32.dwSize = sizeof(PROCESSENTRY32);
+
+			if (Process32First(hSnapshot, &pe32) == TRUE)
+			{
+				do
+				{
+					CString sCurExeFile = pe32.szExeFile;
+					sCurExeFile.MakeLower();
+
+					if (sCurExeFile == strAdbName || sCurExeFile == strNoxAdbName)
+					{
+						HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pe32.th32ProcessID);
+						if (hProcess != INVALID_HANDLE_VALUE)
+						{
+							TerminateProcess(hProcess, 0);
+							CloseHandle(hProcess);
+						}
+					}
+				} while (Process32Next(hSnapshot, &pe32) == TRUE);
+			}
+
+			CloseHandle(hSnapshot);
+		}
+
+		bError = TRUE;
+	}
+
+	return bError;
+	_VM_END_;
+}
+
+BOOL CAutoManager::IsAdbConnected(int nGameNo)
+{
+	int nPortNo = 0;
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	BOOL bConnected = GetAdbConnectStateEx(nGameNo, nPortNo, GetEmulatorPath());
+	if (bConnected)
+		pClientInfo->dwPortNo = nPortNo;
+	return bConnected;
+}
+
+
+CString CAutoManager::GetLeidianMacAddress(int nGameNo)
+{
+	CString strMacAddr;
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL && pClientInfo->tszEmulMacAddress[0])
+		strMacAddr = pClientInfo->tszEmulMacAddress;
+	else
+	{
+		gCryString(GD_STR_MOMO_CONFIG_FILE_NAME_FORMAT);
+		CString sConfigFileName = _T("");
+		sConfigFileName.Format(g_strGD_STR_MOMO_CONFIG_FILE_NAME_FORMAT, m_strEmulatorPath, nGameNo + 1);
+
+		Json::Reader readerConfig;
+		Json::Value configRoot;
+		FILE* pFile = NULL;
+		_wfopen_s(&pFile, sConfigFileName.GetBuffer(), L"r");
+		if (pFile)
+		{
+			fseek(pFile, 0, SEEK_END);
+			size_t size = ftell(pFile);
+
+			char* pBuffer = new char[size];
+			memset(pBuffer, 0, size);
+
+			rewind(pFile);
+			fread(pBuffer, sizeof(char), size, pFile);
+			fclose(pFile);
+
+			readerConfig.parse(pBuffer, configRoot);
+			Json::String strMac = configRoot["propertySettings.macAddress"].asString();
+			if (strMac.c_str() != NULL)
+				strMacAddr.Format(_T("%S"), strMac.c_str());
+
+			_tcscpy(pClientInfo->tszEmulMacAddress, strMacAddr.GetBuffer());
+			delete[] pBuffer;
+		}
+	}
+	return strMacAddr;
+}
+
+
+CString CAutoManager::GetLeidianDeivceName(int nGameNo)
+{
+	CString strDeviceName = _T("");
+	WCHAR wszDeviceName[MAX_STRING_LEN] = { 0, };
+
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL && pClientInfo->wszDeviceName[0])
+		strDeviceName = pClientInfo->wszDeviceName;
+	else
+	{
+		gCryString(GD_STR_MOMO_CONFIG_FILE_NAME_FORMAT);
+		CString sConfigFileName = _T("");
+		sConfigFileName.Format(g_strGD_STR_MOMO_CONFIG_FILE_NAME_FORMAT, m_strEmulatorPath, nGameNo + 1);
+
+		Json::Reader readerConfig;
+		Json::Value configRoot;
+		FILE* pFile = NULL;
+		_wfopen_s(&pFile, sConfigFileName.GetBuffer(), L"r");
+		if (pFile)
+		{
+			fseek(pFile, 0, SEEK_END);
+			size_t size = ftell(pFile);
+
+			char* pBuffer = new char[size];
+			memset(pBuffer, 0, size);
+
+			rewind(pFile);
+			fread(pBuffer, sizeof(char), size, pFile);
+			fclose(pFile);
+
+			readerConfig.parse(pBuffer, configRoot);
+			Json::String strMac = configRoot["statusSettings.playerName"].asString();
+			if (strMac.c_str() != NULL)
+			{
+				SF_Utf8ToUnicode(wszDeviceName, (LPSTR)strMac.c_str());
+				strDeviceName.Format(_T("%s"), wszDeviceName);
+			}
+
+			_tcscpy(pClientInfo->wszDeviceName, wszDeviceName);
+			delete[] pBuffer;
+		}
+	}
+	return strDeviceName;
+}
+
+HWND CAutoManager::GetEmualterWindow(int nGameNo, BOOL bPrint/*=FALSE*/)
+{
+	HWND hRet = NULL;
+
+	HWND tempHwnd = ::FindWindow(NULL, NULL);
+	WCHAR wszClassName[MAX_PATH];
+
+	CString strDeviceName = GetLeidianDeivceName(nGameNo);
+	BOOL bNoName = FALSE;
+	if (strDeviceName.IsEmpty())
+		bNoName = TRUE;
+	CString strNumStr;
+	strNumStr.Format(_T("-%d"), nGameNo + 1);
+	CString strNumStr2;
+	strNumStr2.Format(_T("%d"), nGameNo + 1);
+
+	if(bPrint)
+		theMainDlg->AddDebugTraceLogEx(nGameNo, L"No name：%d,%s", bNoName, strDeviceName.GetBuffer());
+
+	while (tempHwnd != NULL)
+	{
+		if (::GetParent(tempHwnd) == NULL) // 최상위 핸들인지 체크, 버튼 등도 핸들을 가질 수 있으므로 무시하기 위해  
+		{
+			memset(&wszClassName, 0, sizeof(wszClassName));
+			::GetClassName(tempHwnd, wszClassName, MAX_PATH);
+			//XMsg(L">> GetClassName %s", buff);
+			if (!wcscmp(L"LDPlayerMainFrame", wszClassName))
+			{
+				if (bPrint)
+					theMainDlg->AddDebugTraceLogEx(nGameNo, L"Check Window Name");
+				memset(&wszClassName, 0, sizeof(wszClassName));
+				::GetWindowText(tempHwnd, wszClassName, MAX_PATH);
+				if (bPrint)
+					theMainDlg->AddDebugTraceLogEx(nGameNo, L"WindowCaption:%s", wszClassName);
+				//XMsg(L"--->>>> GetWindowText %s", buff);
+				//theMainDlg->AddUILog(theMainDlg->m_nCurGameNo, L"카카오사이트 검사3");
+				if (bNoName == FALSE)
+				{
+					if (wcscmp(wszClassName, strDeviceName) == 0)
+					{
+						if (bPrint)
+							theMainDlg->AddDebugTraceLogEx(nGameNo, L"Found Name Exist Window");
+						hRet = tempHwnd;
+						break;
+					}
+				}
+				else
+				{
+					if (bPrint)
+						theMainDlg->AddDebugTraceLogEx(nGameNo, L"Compare No Name Window");
+					CString strDevice = wszClassName;
+					if (strDevice.Compare(strNumStr2) == 0)
+					{
+						hRet = tempHwnd;
+						break;
+					}
+					else
+					{
+						int nPos = strDevice.ReverseFind(L'-');
+						if (nPos > -1)
+						{
+							CString strSub = strDevice.Mid(nPos);
+							if (bPrint)
+								theMainDlg->AddDebugTraceLogEx(nGameNo, L"Compare No Name Window(%s,%s)", strSub.GetBuffer(), strNumStr.GetBuffer());
+							if (strSub.Compare(strNumStr) == 0)
+							{
+								if (bPrint)
+									theMainDlg->AddDebugTraceLogEx(nGameNo, L"Found NoName");
+								hRet = tempHwnd;
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		tempHwnd = ::GetWindow(tempHwnd, GW_HWNDNEXT); // 다음 윈도우 핸들 찾기  
+	}
+
+	if (hRet)
+	{
+		if (bPrint)
+			theMainDlg->AddDebugTraceLogEx(nGameNo, L"Get Child Window");
+		hRet = ::FindWindowEx(hRet, NULL, L"RenderWindow", L"TheRender");
+		/*if(hRet)
+			hRet = ::FindWindowEx(hRet, NULL, L"subWin", L"sub");*/
+	}
+
+	return hRet;
+}
+
+void CAutoManager::SendKeyInputToEmul(int nGameNo, DWORD dwKeyCode)
+{
+	static int nInputCount = 0;
+	nInputCount++;
+	if (nInputCount % 2 == 0)
+	{
+		if(IsAdbConnected(nGameNo) == FALSE)
+			TryReconnectAdb(nGameNo);
+
+		ExecuteAdbCommand(nGameNo, _T(" shell input keyevent 4"));
+		return;
+	}
+
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo == NULL || pClientInfo->hWndEmulater == NULL)
+		return;
+
+#if 0
+	SetForegroundWindowInternal(pClientInfo->hWndEmulater);
+	//theMainDlg->AddUILog(nGameNo, L"Send key event to Emul(%X)", (DWORD)pClientInfo->hWndEmulater);
+	if (::GetForegroundWindow() == pClientInfo->hWndEmulater)
+	{
+		//theMainDlg->AddUILog(nGameNo, L"Send key event success");
+		INPUT ip;
+		ip.type = INPUT_KEYBOARD;
+		ip.ki.wScan = 0;
+		ip.ki.time = 0;
+		ip.ki.dwExtraInfo = 0;
+
+		ip.ki.wVk = dwKeyCode;
+		ip.ki.dwFlags = 0; // 0 for key press
+		SendInput(1, &ip, sizeof(INPUT));
+
+		ip.ki.wVk = dwKeyCode;
+		ip.ki.dwFlags = KEYEVENTF_KEYUP;
+		SendInput(1, &ip, sizeof(INPUT));
+	}
+#endif
+	::PostMessage(pClientInfo->hWndEmulater, WM_KEYDOWN, VK_ESCAPE, NULL);
+	::PostMessage(pClientInfo->hWndEmulater, WM_KEYUP, VK_ESCAPE, NULL);
+}
+
+BOOL CAutoManager::IsEqualMacEmulatorExist(int nGameNo)
+{
+	BOOL bExist = FALSE;
+	CString strMacAddr = GetLeidianMacAddress(nGameNo);
+	if (strMacAddr.IsEmpty())
+		bExist = TRUE;
+	else
+	{
+		for (int i = 0; i < GetClientCount(); i++)
+		{
+			if(i == nGameNo) continue;
+			CString strTemp = GetLeidianMacAddress(i);
+			if (strTemp.IsEmpty() == FALSE && strTemp.CompareNoCase(strMacAddr) == 0)
+			{
+				bExist = TRUE;
+				break;
+			}
+		}
+	}
+
+	return bExist;
+}
+
+void CAutoManager::ChangeEmulMacAddress(int nGameNo)
+{
+	srand(GetTickCount());
+
+	char szMacRand[13];
+	char szHexChar[] = "0123456789ABCDEF";
+
+	memset(szMacRand, 0, sizeof(szMacRand));
+
+	szMacRand[0] = '0';
+	szMacRand[1] = '0';
+	szMacRand[2] = 'D';
+	szMacRand[3] = 'B';
+	for (int i = 0; i < 8; i++)
+	{
+		char cMacVal = szHexChar[rand() % strlen(szHexChar)];
+		szMacRand[i + 4] = cMacVal;
+	}
+
+	gCryString(GD_STR_MOMO_CONFIG_FILE_NAME_FORMAT);
+	CString sConfigFileName = _T("");
+	sConfigFileName.Format(g_strGD_STR_MOMO_CONFIG_FILE_NAME_FORMAT, m_strEmulatorPath, nGameNo + 1);
+
+	Json::Reader readerConfig;
+	Json::Value configRoot;
+	FILE* pFile = NULL;
+	_wfopen_s(&pFile, sConfigFileName.GetBuffer(), L"r+");
+
+	if (pFile)
+	{
+		fseek(pFile, 0, SEEK_END);
+		size_t size = ftell(pFile);
+
+		char* pBuffer = new char[size];
+		memset(pBuffer, 0, size);
+
+		rewind(pFile);
+		fread(pBuffer, sizeof(char), size, pFile);
+
+		//theMainDlg->AddUILog(nGameNo, _T("Modify mac address as [%S]"), szMacRand);
+		char* szFind = strstr(pBuffer, ".macAddress");;
+		if (szFind)
+		{
+			szFind += 12;
+			szFind = strchr(szFind, '\"');
+			if (szFind)
+			{
+				szFind++;
+				memcpy(szFind, szMacRand, 12);
+			}
+		}
+
+		PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+		SF_Utf8ToUnicode(pClientInfo->tszEmulMacAddress, szMacRand);
+		
+		fseek(pFile, 0, SEEK_SET);
+		fwrite(pBuffer, size, 1, pFile);
+		fclose(pFile);
+
+// 		Json::FastWriter configWriter;
+// 		Json::String strWriteContent = configWriter.write(configRoot);
+// 		const char* szWrite = strWriteContent.c_str();
+
+		delete[] pBuffer;
+	}
+}
+
+DWORD g_dwProcessIDToFind = 0;
+HWND g_hWndNewEmulater = NULL;
+BOOL CALLBACK EnumNoxWindowsProc(HWND hwCurHwnd, LPARAM param)
+{
+	DWORD dwCurPid = 0;
+	TCHAR tszWndClass[MAX_PATH] = { 0, };
+
+	DWORD TpID = GetWindowThreadProcessId(hwCurHwnd, &dwCurPid);
+	if (dwCurPid == g_dwProcessIDToFind)
+	{
+		::GetClassName(hwCurHwnd, tszWndClass, MAX_PATH);
+		if (_tcscmp(tszWndClass, _T("Qt5QWindowIcon")) == 0)
+		{
+			g_hWndNewEmulater = hwCurHwnd;
+			return FALSE;
+		}
+	}
+
+	return TRUE;
+}
+
+HWND GetNoxWndHandle()
+{
+	EnumWindows(EnumNoxWindowsProc, NULL);
+	return g_hWndNewEmulater;
+}
+
+BOOL CAutoManager::RunEmulator(int nGameNo, BOOL& bFailed)
+{
+	_VM_BEGIN_("RunEmulator");
+
+	BOOL bRun = FALSE;
+
+	if (nGameNo < 0 || nGameNo > theMainDlg->GetSettingInfo()->nAccountCount)
+		return FALSE;
+
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	BOOL bRefindNoxWnd = GetEmulatorType() == e_EmulatorType_Nox && pClientInfo->hWndEmulater == 0;
+
+	if (!IsEmulatorPathValid(GetEmulatorType(), GetEmulatorPath()))
+	{
+		gCryString(GD_STR_EMULATOR_PATH_INCORRECT);
+		CString strPathError = g_strGD_STR_EMULATOR_PATH_INCORRECT;
+		theMainDlg->AddLog(-1, strPathError.GetBuffer());
+		theMainDlg->SetRunGame(FALSE);
+		bFailed = FALSE;
+	}
+	else if (IsAdbConnected(nGameNo) == FALSE || bRefindNoxWnd)
+	{
+		PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+		QuitEmulator(nGameNo);
+		Sleep(300);
+
+		CString strCmd;
+		CString strEmulPath = m_strEmulatorPath;
+		EMULATOR_INFO* pEmulatorInfo = theMainDlg->GetEmulatorInfo();
+
+		if (m_nEmulatorType == e_EmulatorType_Momo)
+		{
+			gCryString(GD_STR_LOG_EXEC_EMUL);
+			CString strLogExecEmul = g_strGD_STR_LOG_EXEC_EMUL;
+			theMainDlg->AddUILog(pClientInfo->nNo, strLogExecEmul);
+
+#if 0
+			//////////////////////////////////////////////////////////////////////////
+			// cpu수정기능
+			PSETTING_INFO pSettingInfo = theMainDlg->GetSettingInfo();
+			if (pSettingInfo->bChangeCpuType)
+			{
+				ChangeEmulatorCpuInfo(pClientInfo->nNo);
+				CString strCpuType;
+				if (IsEmulatorCpuChanged(pClientInfo->nNo, strCpuType) == FALSE)
+					theMainDlg->AddLog(pClientInfo->nNo, _T("優化失敗(Failed to Change Device)"));
+			}
+			//////////////////////////////////////////////////////////////////////////
+#endif
+			CString strOpen = _T("open");
+			CString strCmdExe = _T("cmd.exe");
+			
+			/*PSETTING_INFO pSettingInfo = theMainDlg->GetSettingInfo();
+			if (pSettingInfo->bCloseAdvertise)
+			{
+				gCryString(GD_STR_LOG_MODIFY_SETTING);
+				CString strLogModifySetting = g_strGD_STR_LOG_MODIFY_SETTING;
+				strCmd.Format(strLogModifySetting.GetBuffer(),
+					pClientInfo->nNo + 1, 1280, 720, 240,
+					pEmulatorInfo->dwCpuCount, pEmulatorInfo->dwRamSize);
+				ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, strEmulPath, SW_HIDE);
+			}
+			else*/
+			{
+				if (pEmulatorInfo->bUse)
+				{
+					gCryString(GD_STR_LOG_MODIFY_SETTING);
+					CString strLogModifySetting = g_strGD_STR_LOG_MODIFY_SETTING;
+					strCmd.Format(strLogModifySetting.GetBuffer(),
+						pClientInfo->nNo + 1, pEmulatorInfo->dwResolutionX, pEmulatorInfo->dwResolutionY, pEmulatorInfo->dwResolutionDpi,
+						pEmulatorInfo->dwCpuCount, pEmulatorInfo->dwRamSize);
+					ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, strEmulPath, SW_HIDE);
+				}
+			}
+
+			gCryString(GD_STR_LAUNCH_MOMO);
+			CString strLaunchMomo = g_strGD_STR_LAUNCH_MOMO;
+			strCmd.Format(strLaunchMomo.GetBuffer(), pClientInfo->nNo + 1);
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, strEmulPath, SW_HIDE);
+		}
+		else if (m_nEmulatorType == e_EmulatorType_Nox)
+		{
+			if (bRefindNoxWnd)
+				QuitEmulator(nGameNo);
+
+			gCryString(GD_STR_NOX_DOT_EXE);
+			CString strNoxExeName = g_strGD_STR_NOX_DOT_EXE;
+			strEmulPath += strNoxExeName;
+
+			gCryString(GD_STR_EXECUTE_NOX);
+			CString strExecuteNox = g_strGD_STR_EXECUTE_NOX;
+			theMainDlg->AddUILog(pClientInfo->nNo, strExecuteNox);
+
+			gCryString(GD_STR_NOX_SETTING);
+			CString strNoxSetting = g_strGD_STR_NOX_SETTING;
+			strCmd.Format(strNoxSetting.GetBuffer(),
+				pClientInfo->nNo + 1, pEmulatorInfo->dwResolutionX, pEmulatorInfo->dwResolutionY, pEmulatorInfo->dwResolutionDpi);
+
+			STARTUPINFO si = { 0 };
+			si.cb = sizeof(STARTUPINFO);
+			PROCESS_INFORMATION pi;
+
+			CreateProcess(strEmulPath, (LPTSTR)(LPCTSTR)strCmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi);
+			pClientInfo->dwProcessId = pi.dwProcessId;
+			g_dwProcessIDToFind = pClientInfo->dwProcessId;
+			Sleep(4000);
+			pClientInfo->hWndEmulater = GetNoxWndHandle();
+		}
+
+		bRun = TRUE;
+	}
+
+	return bRun;
+
+	_VM_END_;
+}
+
+BOOL CAutoManager::QuitEmulator(int nGameNo)
+{
+	CString strCmd;
+	gCryString(GD_STR_MOMO_QUIT);
+	CString strMomoQuit = g_strGD_STR_MOMO_QUIT;
+	gCryString(GD_STR_NOX_QUIT);
+	CString strNoxQuit = g_strGD_STR_NOX_QUIT;
+	if (m_nEmulatorType == e_EmulatorType_Momo)
+		strCmd.Format(strMomoQuit.GetBuffer(), nGameNo + 1);
+	else if (m_nEmulatorType == e_EmulatorType_Nox)
+		strCmd.Format(strNoxQuit.GetBuffer(), nGameNo + 1);
+
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), (LPTSTR)(LPCTSTR)strCmd, m_strEmulatorPath, SW_HIDE);
+
+	Sleep(1000);
+
+	return TRUE;
+}
+
+CString CAutoManager::GetMapleStoryMVersion(int nGameNo)
+{
+	CString strVersionText;
+
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	gCryString(GD_STR_CHECK_EMUL_VER);
+	CString strCheckEmulaterVersion = g_strGD_STR_CHECK_EMUL_VER;
+	theMainDlg->AddUILog(nGameNo, strCheckEmulaterVersion.GetBuffer());
+
+	CString strFileName = GetSecretDirectoryPath();
+	gCryString(GD_STR_GAME_VERSION_TEXT);
+	CString strVerTxtName = g_strGD_STR_GAME_VERSION_TEXT;
+	gCryString(GD_STR_INT_STR_INT_FORMAT);
+	CString strFormat = g_strGD_STR_INT_STR_INT_FORMAT;
+	strFileName.Format(strFormat, strFileName, nGameNo, strVerTxtName);
+	DWORD dwVersionCheckTime = GetTickCount();
+
+	gCryString(GD_STR_MAPLE_NAME);
+	CString strMapleName = g_strGD_STR_MAPLE_NAME;
+	CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+	CString strCmd;
+	CStdioFile pVersionFile;
+	CString strVersionInfo;
+
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	do
+	{
+		if (GetTickCount() - dwVersionCheckTime > 15 * 1000)
+		{
+			gCryString(GD_STR_GAME_IS_NOT_INSTALLED);
+			CString strGameNotInstall = g_strGD_STR_GAME_IS_NOT_INSTALLED;
+			theMainDlg->AddLog(nGameNo, strGameNotInstall.GetBuffer());
+			goto L_EXIT;
+		}
+
+		gCryString(GD_STR_GET_GAME_VERSION_CMD);
+		CString strGetVerFormat = g_strGD_STR_GET_GAME_VERSION_CMD;
+		strCmd.Format(strGetVerFormat,
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strMapleName, strFileName);
+		ShellExecute(NULL, strOpen, strCmdExe, strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(2000);
+	} while (_taccess(strFileName.GetBuffer(), 0) != 0);
+
+	if (pVersionFile.Open(strFileName, CFile::modeRead | CFile::typeText) == TRUE)
+	{
+		pVersionFile.ReadString(strVersionInfo);
+		gCryString(GD_STR_VERSIONNAME_PREFIX);
+		CString strVerPrefix = g_strGD_STR_VERSIONNAME_PREFIX;
+		int nFindIdx = strVersionInfo.Find(strVerPrefix);
+		if (nFindIdx < 0)
+			goto L_EXIT;
+		nFindIdx += strVerPrefix.GetLength();
+		int nEndIdx = strVersionInfo.Find(_T("\r"));
+		strVersionText = strVersionInfo.Mid(nFindIdx, nEndIdx - nFindIdx);
+		pVersionFile.Close();
+		DeleteFile(strFileName);
+	}
+
+L_EXIT:
+	return strVersionText;
+}
+
+BOOL CAutoManager::CheckGameVersionValid(int nGameNo)
+{
+	BOOL bInvalid = FALSE;
+	CString strGameVersion = GetMapleStoryMVersion(nGameNo);
+	/*if (strGameVersion.IsEmpty())
+	{
+		gCryString(GD_STR_GAME_IS_NOT_INSTALLED);
+		CString strGameNotInstall = g_strGD_STR_GAME_IS_NOT_INSTALLED;
+		theMainDlg->AddLog(nGameNo, strGameNotInstall.GetBuffer());
+
+		gCryString(GD_STR_GAME_IS_NOT_INSTALLED2);
+		CString strNotInstalled = g_strGD_STR_GAME_IS_NOT_INSTALLED2;
+		theMainDlg->ShowAccountCurStatus(nGameNo, strNotInstalled);
+
+		ResetClient(nGameNo, FALSE);
+		theMainDlg->AddBannedEmul(nGameNo);
+		bInvalid = TRUE;
+	}
+	else */if (strGameVersion.Find(_T(".")) > 0 && _tcscmp(strGameVersion, GD_GAME_VERSION) != 0)
+	{
+		CString strVerError;
+		gCryString(GD_STR_GAME_VERSION_FORMAT);
+		CString strVerFormat = g_strGD_STR_GAME_VERSION_FORMAT;
+		strVerError.Format(strVerFormat, strGameVersion);
+		theMainDlg->ShowAccountCurStatus(nGameNo, strVerError);
+
+		CString strLogVer;
+		gCryString(GD_STR_GAME_VERSION_FORMAT2);
+		CString strVerFormat2 = g_strGD_STR_GAME_VERSION_FORMAT2;
+		strLogVer.Format(strVerFormat2, strGameVersion, GD_GAME_VERSION);
+		theMainDlg->AddLog(nGameNo, strLogVer.GetBuffer());
+
+		ResetClient(nGameNo, FALSE);
+		theMainDlg->AddBannedEmul(nGameNo);
+		bInvalid = TRUE;
+	}
+	return !bInvalid;
+}
+
+BOOL CAutoManager::RunGame(int nGameNo, BOOL bParallel/*=FALSE*/)
+{
+	_VM_BEGIN_("RunGame");
+
+	BOOL bRun = FALSE;
+	CString strCmd, strDeviceName;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+
+	ResetClient(nGameNo, TRUE);
+
+	theMainDlg->AddDebugTraceLog(nGameNo, -1, L"RunGame <5>");
+
+	BOOL bAdbConnect = IsAdbConnected(nGameNo);
+
+	if (bAdbConnect == TRUE)
+	{
+		////////////////////////////////////// 2018-12-30 Added by KCB
+		//Sleep(2000);
+#if 0
+		PSETTING_INFO pSettingInfo = theMainDlg->GetSettingInfo();
+		if (pSettingInfo->bChangeCpuType)
+		{
+			ChangeEmulatorCpuInfo(nGameNo);
+		}
+#endif
+
+		CEmulater momoEmul(m_strEmulatorPath.GetBuffer(), _T("adb"), NULL);
+		EMULATOR_INFO* pEmulatorInfo = theMainDlg->GetEmulatorInfo();
+		if (pEmulatorInfo->bUseVpn)
+		{
+			if (momoEmul.IsSSRVpnInstalled(pClientInfo->dwPortNo))
+			{
+				if (momoEmul.CheckAppService(pClientInfo->dwPortNo, GD_STR_SSR_PACKAGE_NAME, GD_STR_SSR_CHK_PACKAGE) == FALSE)
+				{
+					gCryString(GD_STR_PREPARE_EXECUTE_VPN);
+					CString strPrepareExecute = g_strGD_STR_PREPARE_EXECUTE_VPN;
+					theMainDlg->AddUILog(nGameNo, strPrepareExecute.GetBuffer());
+					ExecuteSSRVpn(nGameNo);
+				}
+				else
+					theMainDlg->AddUILog(nGameNo, _T("SSR Vpn已連接(SSR is already connected)"));
+				
+				pClientInfo->bExecutedSSRVpn = TRUE;
+			}
+			else
+			{
+				pClientInfo->bExecutedSSRVpn = FALSE;
+				theMainDlg->AddUILog(nGameNo, _T("SSR沒有安裝(SSR is not installed)"));
+			}
+		}
+		//////////////////////////////////////////////////////////////
+
+		gCryString(GD_STR_PREPARE_RUN_GAME);
+		CString strPrepareRunGame = g_strGD_STR_PREPARE_RUN_GAME;
+		theMainDlg->AddUILog(nGameNo, strPrepareRunGame.GetBuffer());
+
+		theMainDlg->AddDebugTraceLog(nGameNo, -1, L"RunGame <6>");
+
+		QuitGame(nGameNo, TRUE);
+
+		ChangeRegion(nGameNo);
+
+#if !DEBUG_MODE	// PRODUCT MODE
+		UnpackResourceFiles(m_nEmulatorType, nGameNo);
+#else
+		CopyEngineFile(m_nEmulatorType, nGameNo);
+#endif
+
+		PushAutoEngine(nGameNo);
+		Sleep(2000);
+
+		RemoveSecretFiles();
+
+		theMainDlg->AddDebugTraceLog(nGameNo, -1, L"RunGame <7>");
+
+		//int nResolutionX = 0, nResolutionY = 0;
+		//GetScreenResolution(nGameNo, nResolutionX, nResolutionY);
+		//EmulatorTouch(nGameNo, nResolutionX, nResolutionY, GD_EMULATOR_FAULT_OK_POS_X, GD_EMULATOR_FAULT_OK_POS_Y);
+		//CloseFaultMessage(nGameNo);
+
+
+		gCryString(GD_STR_MAPLE_ACTIVITY_NAME);
+		CString strActivityName = g_strGD_STR_MAPLE_ACTIVITY_NAME;
+
+		
+		if(theMainDlg->GetSecondConfigBufferLength() == 0)
+		{
+			int nFirstAliveEmul = GetFirstAuthorizedEmul(nGameNo);
+			if (nFirstAliveEmul > -1)
+			{
+				DWORD dwSocket = GetSocket(nFirstAliveEmul);
+				theMainDlg->GetSocketManager()->SendEventPacket((CAClientSocket*)dwSocket, nFirstAliveEmul, e_UI_SO_Get_Second_Config);
+			}
+		}
+
+		CString strOpen = _T("open");
+		CString strCmdExe = _T("cmd.exe");
+		Sleep(1500);
+
+		if (pClientInfo->bExecutedSSRVpn)
+		{
+			DWORD dwSSRCheckTick = GetTickCount();
+			while (momoEmul.CheckAppService(pClientInfo->dwPortNo, GD_STR_SSR_PACKAGE_NAME, GD_STR_SSR_CHK_PACKAGE) == FALSE)
+			{
+				if (GetTickCount() - dwSSRCheckTick > 90 * 1000)
+				{
+					theMainDlg->AddUILog(nGameNo, _T("執行SSR代理失敗"));
+					return FALSE;
+				}
+				Sleep(1000);
+			}
+		}
+
+		gCryString(GD_STR_EXECUTED_GAME);
+		CString strExecuteGame = g_strGD_STR_EXECUTED_GAME;
+		theMainDlg->AddUILog(nGameNo, strExecuteGame.GetBuffer());
+
+		gCryString(GD_STR_RUN_GAME_FORMAT);
+
+		pClientInfo->dwGameExecuteTime = GetTickCount();
+
+		strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+		CString strRunGameFormat = g_strGD_STR_RUN_GAME_FORMAT;
+
+		strCmd.Format(strRunGameFormat.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strActivityName.GetBuffer());
+
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+		Sleep(5000);
+
+		strCmd.Format(_T("/c %sadb -s %s%d shell \"%s%s\""),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, GD_STR_INJECT_EMUL_PATH, GD_STR_INJECTER_FILE_NAME);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+
+		theMainDlg->AddDebugTraceLog(nGameNo, -1, L"RunGame <8>");
+
+		bRun = TRUE;
+		/*DWORD dwStartTick = GetTickCount();
+
+		while (TRUE)
+		{
+			if (GetTickCount() - dwStartTick > 30 * 1000)
+			{
+				theMainDlg->AddUILog(nGameNo, L"[游戏连接失败]");
+				return FALSE;
+			}
+
+			if (IsAdbConnected(nGameNo) == TRUE && pClientInfo->wszAbsoluteLibPath[0])
+			{
+				strCmd.Format(_T("/c %sadb -s %s%d shell \"rm -f %s%s\""),
+					g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, pClientInfo->wszAbsoluteLibPath, GD_STR_ENGINE_FILE_NAME);
+				ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+				bRun = TRUE;
+				break;
+			}
+			Sleep(100);
+		}*/
+	}
+	else
+	{
+		gCryString(GD_STR_ADB_ERROR);
+		CString strAdbError = g_strGD_STR_ADB_ERROR;
+		theMainDlg->AddUILog(nGameNo, strAdbError.GetBuffer());
+	}
+	return bRun;
+
+	_VM_END_;
+}
+
+BOOL CAutoManager::QuitGame(int nGameNo, BOOL bRenableGame/*=FALSE*/)
+{
+	BOOL bQuit = FALSE;
+	CString strCmd, strDeviceName;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+
+	gCryString(GD_STR_MAPLE_NAME);
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	if (IsAdbConnected(nGameNo) == FALSE)
+	{
+		CAClientSocket* pClientSocket = (CAClientSocket*)GetSocket(nGameNo);
+		if (pClientSocket)
+			theMainDlg->GetSocketManager()->SendEventPacket(pClientSocket, nGameNo, e_UI_So_Charac_Name_Info);
+	}
+	else if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+		CString strMapleName = g_strGD_STR_MAPLE_NAME;
+		if (bRenableGame)
+		{
+			gCryString(GD_STR_DISABLE_GAME_FORMAT);
+			CString strDisableFormat = g_strGD_STR_DISABLE_GAME_FORMAT;
+			strCmd.Format(strDisableFormat.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strMapleName.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(3000);
+
+			gCryString(GD_STR_ENABLE_GAME_FORMAT);
+			CString strEnableFormat = g_strGD_STR_ENABLE_GAME_FORMAT;
+			strCmd.Format(strEnableFormat.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strMapleName.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(3000);
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(3000);
+		}
+		else
+		{
+			if (pClientInfo->dwGameProcessID)
+			{
+				gCryString(GD_STR_FORCE_STOP_FORMAT);
+				strCmd.Format((LPCTSTR)g_strGD_STR_FORCE_STOP_FORMAT,
+					g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, pClientInfo->dwGameProcessID);
+				ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			}
+			else
+			{
+				gCryString(GD_STR_FORCE_STOP_FORMAT);
+				strCmd.Format((LPCTSTR)g_strGD_STR_FORCE_STOP_FORMAT,
+					g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strMapleName.GetBuffer());
+				ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			}
+		}
+		
+	}
+	bQuit = TRUE;
+
+
+	return bQuit;
+}
+
+BOOL CAutoManager::PushAutoEngine(int nGameNo)
+{
+	_VM_BEGIN_("PushAutoEngine");
+
+	BOOL bPush = FALSE;
+
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	if (MakeAutoWorkSettingFile(nGameNo) == TRUE)
+	{
+		CString strSecretDir = GetSecretDirectoryPath();
+		CString strFilePath, strCmd, strEmulPath, strDeviceName;
+
+		CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+		if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+		{
+			strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+			CString strLibPath = GD_STR_INJECT_EMUL_PATH;
+
+			CString strTotalCmd = _T("");
+
+			gCryString(GD_STR_MAKE_AUTO_FOLDER);
+			CString strMakeFolder = g_strGD_STR_MAKE_AUTO_FOLDER;
+			strCmd.Format(strMakeFolder.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strLibPath.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+			Sleep(1000);
+
+			gCryString(GD_STR_DEL_ENGINE_FILE);
+			CString strDelEngineFile = g_strGD_STR_DEL_ENGINE_FILE;
+
+			strCmd.Format(strDelEngineFile.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, 
+				strLibPath.GetBuffer(), GD_STR_ENGINE_FILE_NAME);
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+			Sleep(1000);
+
+			gCryString(GD_STR_DEL_HOOK_FILE);
+			CString strDelHookFile = g_strGD_STR_DEL_HOOK_FILE;
+			strCmd.Format(strDelHookFile.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+				strLibPath.GetBuffer(), GD_STR_INJECTER_FILE_NAME);
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+			Sleep(1000);
+			/*strCmd.Format(strDelHookFile.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+				strLibPath.GetBuffer(), GD_STR_INJECT_BRIDGE_NAME);
+			strTotalCmd.Append(strCmd);
+			strTotalCmd.Append(_T(" && "));*/
+
+			strFilePath = strSecretDir + GD_STR_ENGINE_FILE_NAME;
+
+			gCryString(GD_STR_PUSH_HOOK_FILE);
+			CString strPushHookFile = g_strGD_STR_PUSH_HOOK_FILE;
+			strCmd.Format(strPushHookFile.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, 
+				strFilePath, _T("/data/data/com.nexon.maplem.global/lib/"), GD_STR_PSEUDO_ENGINE_FILE_NAME);
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+			Sleep(3000);
+
+			strFilePath = strSecretDir + GD_STR_INJECTER_FILE_NAME;
+			strCmd.Format(strPushHookFile.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, 
+				strFilePath, strLibPath.GetBuffer(), GD_STR_INJECTER_FILE_NAME);
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+			Sleep(3000);
+			/*strFilePath = strSecretDir + GD_STR_INJECT_BRIDGE_NAME;
+			strCmd.Format(strPushHookFile.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+				strFilePath, strLibPath.GetBuffer(), GD_STR_INJECT_BRIDGE_NAME);
+			strTotalCmd.Append(strCmd);
+			strTotalCmd.Append(_T(" && "));*/
+
+			/*gCryString(GD_STR_CHANGE_HOOK_PERMISSION);
+			CString strHookFilePermission = g_strGD_STR_CHANGE_HOOK_PERMISSION;
+			strCmd.Format(strHookFilePermission.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strLibPath.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);*/
+
+			Sleep(1000);
+
+			gCryString(GD_STR_CHANGE_ENGINE_PERMISSION);
+			CString strEngineFilePermission = g_strGD_STR_CHANGE_ENGINE_PERMISSION;
+			strCmd.Format(strEngineFilePermission.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, _T("/data/data/com.nexon.maplem.global/lib/"), GD_STR_PSEUDO_ENGINE_FILE_NAME);
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+			Sleep(1000);
+
+			gCryString(GD_STR_CHANGE_FILE_PERMISSION);
+			CString strChangeFilePermission = g_strGD_STR_CHANGE_FILE_PERMISSION;
+			strCmd.Format(strChangeFilePermission.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strLibPath.GetBuffer(), GD_STR_INJECTER_FILE_NAME);
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+			/*strCmd.Format(strChangeFilePermission.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strLibPath.GetBuffer(), GD_STR_INJECT_BRIDGE_NAME);
+			strTotalCmd.Append(strCmd);*/
+
+
+			/*strTotalCmd.Replace(_T(" /c"), _T(""));
+
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strTotalCmd, m_strEmulatorPath, SW_HIDE);*/
+			Sleep(2000);
+
+			bPush = TRUE;
+		}
+	}
+
+	return bPush;
+
+	_VM_END_;
+}
+
+BOOL CAutoManager::MakeAutoWorkSettingFile(int nGameNo)
+{
+	_VM_BEGIN_("MakeAutoWorkSettingFile");
+	BOOL bMake = FALSE;
+	CString strSecretDir = GetSecretDirectoryPath();
+	CString strCmd, strEmulPath, strDeviceName, strFileName;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		int nResolutionX = 0, nResolutionY = 0, nDensity = 0;
+
+		GetScreenResolution(nGameNo, nResolutionX, nResolutionY, nDensity);
+
+		CString strAutoWorkSetting = GD_STR_AUTO_WORK_SETTING_NAME;
+
+		gCryString(GD_STR_RETURN_SYMBOL);
+		gCryString(GD_str_STR_FORMAT);
+		CString strFormat = g_strGD_str_STR_FORMAT;
+		strFileName.Format(strFormat, strSecretDir, strAutoWorkSetting.GetBuffer());
+		CFile file;
+		if (file.Open(strFileName, CFile::modeCreate | CFile::modeWrite) == TRUE)
+		{
+			int nTemp;
+			char szHostIp[SHORT_STRING_LEN];
+			memset(szHostIp, 0, sizeof(szHostIp));
+			EMULATOR_INFO* pEmulatorInfo = theMainDlg->GetEmulatorInfo();
+			SETTING_INFO* pSettingInfo = theMainDlg->GetSettingInfo();
+			if (pEmulatorInfo->bBridgeMode == FALSE)
+			{
+				gCryString(GD_STR_HOST_IP_NOX_DEFAULT_ANSI);
+				gCryString(GD_STR_HOST_IP_MOMO_DEFAULT_ANSI);
+				if (m_nEmulatorType == e_EmulatorType_Nox)
+					strcpy(szHostIp, g_strGD_STR_HOST_IP_NOX_DEFAULT_ANSI);
+				else
+				{
+					PSETTING_INFO pSettingInfo = theMainDlg->GetSettingInfo();
+					if(pSettingInfo->bMomo40AfterVersion || pSettingInfo->bMomo64BitVersion || pSettingInfo->bUseLDPlayer9Version)
+						strcpy(szHostIp, ADDR_HOST_IP_MOMO_DEFAULT_SUB);
+					else
+						strcpy(szHostIp, g_strGD_STR_HOST_IP_MOMO_DEFAULT_ANSI);
+				}
+			}
+			else
+			{
+				DWORD dwAddress = pEmulatorInfo->dwGlobalIpAddress;
+				gCryString(GD_FOUR_INT_LOWER_FORMAT);
+				sprintf_s(szHostIp, SHORT_STRING_LEN, g_strGD_FOUR_INT_LOWER_FORMAT,
+					(dwAddress >> 24) & 0x000000FF,
+					(dwAddress >> 16) & 0x000000FF,
+					(dwAddress >> 8) & 0x000000FF,
+					(dwAddress >> 0) & 0x000000FF);
+			}
+			nTemp = m_nEmulatorType;
+			file.Write(&nTemp, sizeof(nTemp));
+			nTemp = nGameNo;
+			file.Write(&nTemp, sizeof(nTemp));
+			file.Write(szHostIp, sizeof(szHostIp));
+			nTemp = HOST_SOCKET_PORT;
+			file.Write(&nTemp, sizeof(nTemp));
+			file.Write(&nResolutionX, sizeof(nResolutionX));
+			file.Write(&nResolutionY, sizeof(nResolutionY));
+			file.Write(&nDensity, sizeof(nDensity));
+			file.Write(&nGameNo, sizeof(nGameNo));
+			PACCOUNT_INFO pAccountInfo = theMainDlg->GetAccountInfo(nGameNo);
+			file.Write(pAccountInfo->szAccount, MAX_CARD_LEN);
+			file.Write(pAccountInfo->szPassword, MAX_CARD_LEN);
+			char szMachineID[MAX_CARD_LEN] = { 0, };
+			theMainDlg->GetMachineID(szMachineID);
+			file.Write(szMachineID, MAX_CARD_LEN);
+			file.Write(GD_PRODUCT_VERSION, MAX_CARD_LEN);
+			file.Write(&pEmulatorInfo->dwDelayTime, sizeof(pEmulatorInfo->dwDelayTime));
+			file.Write(&pSettingInfo->dwFixedPartySize, sizeof(pSettingInfo->dwFixedPartySize));
+#if NO_REALTIME_AUTH_MODE
+			int nFirstAuthorizedEmul = -1;
+			if (theMainDlg->GetSecondConfigBufferLength() > 0)
+				nFirstAuthorizedEmul = 1;
+#else
+			int nFirstAuthorizedEmul = GetFirstAuthorizedEmul(nGameNo);
+#endif
+#if PRODUCT_LOG_MODE
+			theMainDlg->AddUILog(nGameNo, _T("[Auth] First authorized emul No: %d"), nFirstAuthorizedEmul);
+#endif
+			file.Write(&nFirstAuthorizedEmul, sizeof(nFirstAuthorizedEmul));
+			file.Write(&pSettingInfo->bUseAuctionGlobal, sizeof(pSettingInfo->bUseAuctionGlobal));
+			file.Write(&pSettingInfo->bPartyReorgnize, sizeof(pSettingInfo->bPartyReorgnize));
+			file.Write(&pSettingInfo->dwPartyReorgnizeInterval, sizeof(pSettingInfo->dwPartyReorgnizeInterval));
+			file.Write(&pSettingInfo->dwChangeChannelDelayTime, sizeof(pSettingInfo->dwChangeChannelDelayTime));
+			file.Write(&pSettingInfo->dwAuthServerType, sizeof(pSettingInfo->dwAuthServerType));
+			file.Write(&pSettingInfo->bUseAssetLocalDownload, sizeof(pSettingInfo->bUseAssetLocalDownload));
+			file.Write(&pSettingInfo->dwChangeSellItemSetting, sizeof(pSettingInfo->dwChangeSellItemSetting));
+			int nWatchManaChange = pSettingInfo->bPingError;
+			file.Write(&nWatchManaChange, sizeof(nWatchManaChange));
+			file.Write(&pSettingInfo->bChangeFrame30FPS, sizeof(DWORD));
+			file.Write(&pSettingInfo->bValuateSuitItem, sizeof(DWORD));
+			file.Write(&pClientInfo->bDisconnectedOnce, sizeof(DWORD));
+			file.Write(&pSettingInfo->bUseAutoPartyMode, sizeof(DWORD));
+			file.Write(&pSettingInfo->aryChannelFirstNo[nGameNo], sizeof(DWORD));
+			file.Write(&pSettingInfo->aryChannelSecondNo[nGameNo], sizeof(DWORD));
+			file.Write(&pSettingInfo->bFixAutoChannel, sizeof(DWORD));
+			file.Write(&pSettingInfo->dwDailyInitTime, sizeof(DWORD));
+			file.Write(&pSettingInfo->bAutoMountPotion, sizeof(DWORD));
+			file.Write(&pSettingInfo->bAutoUseMesoTicket, sizeof(DWORD));
+			file.Write(&pSettingInfo->bAutoUseAbrasiveBox, sizeof(DWORD));
+			file.Write(&pSettingInfo->bAutoUsePetBox, sizeof(DWORD));
+			file.Write(&pSettingInfo->bAutoUseInvenExpand, sizeof(DWORD));
+			file.Write(&pSettingInfo->bAutoUseStoreExpand, sizeof(DWORD));
+			file.Write(&pSettingInfo->bNoUseAllItem, sizeof(DWORD));
+			file.Write(&pSettingInfo->bRestartByPartyWait, sizeof(DWORD));
+			file.Write(&pSettingInfo->dwPartyWaitLimit, sizeof(DWORD));
+			file.Write(&pSettingInfo->bCloseAdvertise, sizeof(DWORD));
+			file.Write(&pSettingInfo->bUseAbrasiveAtOnce, sizeof(DWORD));
+			file.Write(&pSettingInfo->bOptimizeFPS, sizeof(DWORD));
+			file.Write(&pSettingInfo->dwOptimizeFPSValue, sizeof(DWORD));
+			file.Write(&pSettingInfo->bPartyOpenMapMode, sizeof(DWORD));
+			file.Write(&pSettingInfo->bUsePartyStarforce, sizeof(DWORD));
+			file.Write(pSettingInfo->aryStarforceLvList, sizeof(pSettingInfo->aryStarforceLvList));
+			file.Write(&pSettingInfo->bUsePartyAutoPlay, sizeof(DWORD));
+			file.Write(&pSettingInfo->bUsePartyPassword, sizeof(DWORD));
+			file.Write(pSettingInfo->szPartyPassword, sizeof(pSettingInfo->szPartyPassword));
+			file.Write(&pSettingInfo->bEmulPlusFailDirectJoin, sizeof(DWORD));
+			file.Write(&pSettingInfo->dwEmulPlusJoinFailCount, sizeof(DWORD));
+			file.Write(&pSettingInfo->nLoginDelaySeconds, sizeof(DWORD));
+			file.Write(&pSettingInfo->bUseKeepRunEmul, sizeof(DWORD));
+			DWORD dwIsExportMode = theMainDlg->IsExportRunMode();
+			file.Write(&dwIsExportMode, sizeof(DWORD));
+
+			/*char* szRamdomMemo = theMainDlg->GetNameManager()->GetRamdomMemo();
+			file.Write(szRamdomMemo, MEDIUM_STRING_LEN);*/
+
+			/*char szExeName[MAX_PATH] = { 0, };
+			char szProcessList[MAX_BUFF_LEN] = { 0, };
+			HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+			if (hSnapshot != NULL)
+			{
+				PROCESSENTRY32 pe32;
+				pe32.dwSize = sizeof(PROCESSENTRY32);
+
+				if (Process32First(hSnapshot, &pe32) == TRUE)
+				{
+					do
+					{
+						memset(szExeName, 0, MAX_PATH);
+						SF_WCharToMultiByte(szExeName, pe32.szExeFile);
+						strcat(szProcessList, szExeName);
+						strcat(szProcessList, g_strGD_STR_RETURN_SYMBOL);
+					} while (Process32Next(hSnapshot, &pe32) == TRUE);
+				}
+				CloseHandle(hSnapshot);
+			}
+
+			int nSize = strlen(szProcessList);
+			file.Write(&nSize, sizeof(nSize));
+			file.Write(szProcessList, strlen(szProcessList));
+
+			HMODULE hMods[1024];
+			DWORD cbNeeded;
+
+			char szModuleList[MAX_BUFF_LEN] = { 0, };
+			if (EnumProcessModules(GetCurrentProcess(), hMods, sizeof(hMods), &cbNeeded) == TRUE)
+			{
+				for (int i = 0; i < (int)(cbNeeded / sizeof(HMODULE)); i++)
+				{
+					TCHAR szModulePath[MAX_PATH];
+					memset(szExeName, 0, MAX_PATH);
+					memset(szModulePath, 0, sizeof(szModulePath));
+
+					GetModuleFileName(hMods[i], szModulePath, sizeof(szModulePath) / sizeof(TCHAR));
+					SF_WCharToMultiByte(szExeName, szModulePath);
+					strcat(szModuleList, szExeName);
+					strcat(szModuleList, g_strGD_STR_RETURN_SYMBOL);
+				}
+			}
+			nSize = strlen(szModuleList);
+			file.Write(&nSize, sizeof(nSize));
+			file.Write(szModuleList, strlen(szModuleList));*/
+
+			file.Close();
+		}
+
+		strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+		gCryString(GD_STR_MAKE_AUTO_FOLDER);
+		gCryString(GD_STR_AUTO_WORK_PATH_UNICODE);
+		CString strOpen = _T("open");
+		CString strCmdExe = _T("cmd.exe");
+		CString strAutoWorkPath = g_strGD_STR_AUTO_WORK_PATH_UNICODE;
+		CString strMakeFolder = g_strGD_STR_MAKE_AUTO_FOLDER;
+		strCmd.Format(strMakeFolder.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strAutoWorkPath.GetBuffer());
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(200);
+
+		gCryString(GD_STR_MAKE_AUTO_SETTING_FILE);
+		CString strMakeAutoSetting = g_strGD_STR_MAKE_AUTO_SETTING_FILE;
+		strCmd.Format(strMakeAutoSetting.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+			strFileName, strAutoWorkPath.GetBuffer(), strAutoWorkSetting.GetBuffer());
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+		Sleep(800);
+		bMake = TRUE;
+	}
+
+	return bMake;
+	_VM_END_;
+}
+
+BOOL CAutoManager::ChangeRegion(int nGameNo)
+{
+	BOOL bChange = FALSE;
+	CString strCmd, strEmulPath, strDeviceName;
+
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+		gCryString(GD_STR_CHANGE_LOCATION_SHELL_1);
+		CString strShell1 = g_strGD_STR_CHANGE_LOCATION_SHELL_1;
+		strCmd.Format(strShell1.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(400);
+
+		gCryString(GD_STR_CHANGE_LOCATION_SHELL_2);
+		CString strShell2 = g_strGD_STR_CHANGE_LOCATION_SHELL_2;
+		strCmd.Format(strShell2.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(400);
+
+		gCryString(GD_STR_CHANGE_LOCATION_SHELL_3);
+		CString strShell3 = g_strGD_STR_CHANGE_LOCATION_SHELL_3;
+		strCmd.Format(strShell3.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(400);
+
+		gCryString(GD_STR_CHANGE_LOCATION_SHELL_4);
+		CString strShell4 = g_strGD_STR_CHANGE_LOCATION_SHELL_4;
+		strCmd.Format(strShell4.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(400);
+
+		gCryString(GD_STR_CHANGE_LOCATION_SHELL_5);
+		CString strShell5 = g_strGD_STR_CHANGE_LOCATION_SHELL_5;
+		strCmd.Format(strShell5.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(400);
+
+		gCryString(GD_STR_CHANGE_LOCATION_SHELL_6);
+		CString strShell6 = g_strGD_STR_CHANGE_LOCATION_SHELL_6;
+		strCmd.Format(strShell6.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(400);
+
+		bChange = TRUE;
+	}
+
+	return bChange;
+}
+
+BOOL CAutoManager::AddClientInfo(CLIENT_INFO* pNewClientInfo)
+{
+	BOOL bAdd = FALSE;
+	BOOL bExist = FALSE;
+
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo->nNo == pNewClientInfo->nNo)
+		{
+			*pClientInfo = *pNewClientInfo;
+			bExist = TRUE;
+			break;
+		}
+	}
+
+	if (bExist == FALSE)
+	{
+		CLIENT_INFO* pClientInfo = new CLIENT_INFO;
+		memset(pClientInfo, 0, sizeof(CLIENT_INFO));
+		*pClientInfo = *pNewClientInfo;
+		m_aryClientInfo.push_back(pClientInfo);
+		bAdd = TRUE;
+	}
+
+	return bAdd;
+}
+
+BOOL CAutoManager::DeleteClientInfo(CLIENT_INFO* pDelClientInfo)
+{
+	BOOL bDelete = FALSE;
+
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo == pDelClientInfo)
+		{
+			delete pClientInfo;
+			m_aryClientInfo.erase(itor);
+			bDelete = TRUE;
+			break;
+		}
+	}
+
+	return bDelete;
+}
+
+BOOL CAutoManager::DeleteClientInfo(int nGameNo)
+{
+	BOOL bDelete = FALSE;
+
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo->nNo == nGameNo)
+		{
+			delete pClientInfo;
+			m_aryClientInfo.erase(itor);
+			bDelete = TRUE;
+			break;
+		}
+	}
+
+	return bDelete;
+}
+
+int CAutoManager::GetClientCount()
+{
+	return m_aryClientInfo.size();
+}
+
+CLIENT_INFO* CAutoManager::GetClientInfo(int nGameNo)
+{
+	CLIENT_INFO* pClientInfo = NULL;
+
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pInfo = *itor;
+		if (pInfo != NULL && pInfo->nNo == nGameNo)
+		{
+			pClientInfo = pInfo;
+			break;
+		}
+	}
+
+	return pClientInfo;
+}
+
+BOOL CAutoManager::ResetClient(int nGameNo, BOOL bRunTime)
+{
+	BOOL bInit = FALSE;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwProcessId = 0;
+		pClientInfo->dwClientSocket = 0;
+		pClientInfo->dwPortNo = 0;
+
+		pClientInfo->dwExecuteTime = 0;
+		if (bRunTime == TRUE)
+			pClientInfo->dwExecuteTime = GetTickCount();
+		pClientInfo->dwGameExecuteTime = 0;
+
+		pClientInfo->dwServer = 0;
+		pClientInfo->dwGameMoney = 0;
+		//memset(pClientInfo->szName, 0, sizeof(pClientInfo->szName));
+		pClientInfo->dwGoldLeaf = 0;
+		pClientInfo->dwCash = 0;
+		pClientInfo->dwMiniTicket = 0;
+		pClientInfo->dwLevel = 0;
+		pClientInfo->dwInvenEmptyCount = 0;
+		pClientInfo->dwPartyMemCnt = 0;
+		pClientInfo->qwGameRedMoney = 0;
+		pClientInfo->bPartyLeader = FALSE;
+		pClientInfo->bIsAutoPlayAvailable = FALSE;
+
+		pClientInfo->dwPingTime = 0;
+		pClientInfo->dwExpNoChangeDetectTime = 0;
+		pClientInfo->dwMesoNoChangeDetectTime = 0;
+		pClientInfo->dwExp = 0;
+		pClientInfo->dwCharacterSelectedTime = 0;
+		pClientInfo->dwCloseAdvertiseCount = 0;
+		pClientInfo->bTouchScreenShowed = FALSE;
+
+		pClientInfo->dwItemCount = 0;
+		memset(pClientInfo->aryItemInfo, 0, sizeof(pClientInfo->aryItemInfo));
+		pClientInfo->dwSkillCount = 0;
+		memset(pClientInfo->arySkillInfo, 0, sizeof(pClientInfo->arySkillInfo));
+
+		bInit = TRUE;
+	}
+	theMainDlg->RefreshPartyState(nGameNo);
+
+	return bInit;
+}
+
+BOOL CAutoManager::CleanClientInfo()
+{
+	BOOL bClean = FALSE;
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+
+		if (pClientInfo->dwExecuteTime != 0)
+		{
+			QuitEmulator(pClientInfo->nNo);
+		}
+
+		delete pClientInfo;
+	}
+
+	m_aryClientInfo.clear();
+	bClean = TRUE;
+
+	return bClean;
+}
+
+void CAutoManager::SetSocket(int nGameNo, DWORD dwSocket, DWORD dwGameProcessID)
+{
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo->nNo == nGameNo)
+		{
+			pClientInfo->dwClientSocket = dwSocket;
+			pClientInfo->dwGameProcessID = dwGameProcessID;
+			break;
+		}
+	}
+}
+
+DWORD CAutoManager::GetSocket(int nGameNo)
+{
+	DWORD dwSocket = 0;
+
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo->nNo == nGameNo)
+		{
+			dwSocket = pClientInfo->dwClientSocket;
+			break;
+		}
+	}
+
+	return dwSocket;
+}
+
+int CAutoManager::CloseSocket(DWORD dwSocket)
+{
+	int nEmulNo = -1;
+	if (dwSocket != 0)
+	{
+		int nIndex = 0;
+		for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+		{
+			CLIENT_INFO* pClientInfo = *itor;
+			if (pClientInfo != NULL && pClientInfo->dwClientSocket == dwSocket)
+			{
+				pClientInfo->dwClientSocket = 0;
+				pClientInfo->dwExecuteTime = 0;
+				pClientInfo->dwAuthorityTime = 0;
+				pClientInfo->bLogined = FALSE;
+				pClientInfo->dwPingTime = 0;
+				pClientInfo->dwItemCount = 0;
+				pClientInfo->bPartyLeader = FALSE;
+				pClientInfo->dwPartyMemCnt = 0;
+				pClientInfo->bDisconnectedOnce = TRUE;
+				memset(pClientInfo->aryItemInfo, 0, sizeof(pClientInfo->aryItemInfo));
+				pClientInfo->dwSkillCount = 0;
+				memset(pClientInfo->arySkillInfo, 0, sizeof(pClientInfo->arySkillInfo));
+				pClientInfo->bIsAutoPlayAvailable = FALSE;
+				//memset(pClientInfo->szName, 0, sizeof(pClientInfo->szName));
+				nEmulNo = nIndex;
+				theMainDlg->AddUILog(nEmulNo, L"【遊戲已斷開】");
+
+				theMainDlg->RefreshPartyState(nEmulNo);
+				break;
+			}
+			nIndex++;
+		}
+	}
+	return nEmulNo;
+}
+
+void CAutoManager::SetPing(int nGameNo, QWORD dwExp, DWORD dwXPos, DWORD dwYPos, DWORD bIsBlocked, DWORD dwHuntStatus)
+{
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo->nNo == nGameNo)
+		{
+			DWORD dwCurTime = GetTickCount();
+			pClientInfo->dwPingTime = dwCurTime;
+			pClientInfo->bIsBlocked = bIsBlocked;
+			if (dwHuntStatus != e_HuntStatus_Episode && dwHuntStatus != e_HuntStatus_GuildLadder && dwHuntStatus != e_HuntStatus_Expedition && pClientInfo->dwExp == dwExp && pClientInfo->dwXPos == dwXPos && pClientInfo->dwYPos == dwYPos)
+			{
+				if (pClientInfo->dwExpNoChangeDetectTime == 0)
+					pClientInfo->dwExpNoChangeDetectTime = dwCurTime;
+			}
+			else
+			{
+				pClientInfo->dwExpNoChangeDetectTime = 0;
+			}
+
+			break;
+		}
+	}
+}
+
+DWORD CAutoManager::GetPingTime(int nGameNo)
+{
+	DWORD dwPingTime = 0;
+
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo->nNo == nGameNo)
+		{
+			dwPingTime = pClientInfo->dwPingTime;
+			break;
+		}
+	}
+
+	return dwPingTime;
+}
+
+DWORD CAutoManager::GetExpNoChangeDetectTime(int nGameNo)
+{
+	DWORD dwDetectTime = 0;
+
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo->nNo == nGameNo)
+		{
+			dwDetectTime = pClientInfo->dwExpNoChangeDetectTime;
+			break;
+		}
+	}
+
+	return dwDetectTime;
+}
+
+void CAutoManager::SetMesoNoChangeDetectedTime(int nGameNo, DWORD dwTick)
+{
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo->nNo == nGameNo)
+		{
+			pClientInfo->dwMesoNoChangeDetectTime = dwTick;
+			break;
+		}
+	}
+}
+
+DWORD CAutoManager::GetMesoNoChangeDetectTime(int nGameNo)
+{
+	DWORD dwDetectTime = 0;
+
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pClientInfo = *itor;
+		if (pClientInfo != NULL && pClientInfo->nNo == nGameNo)
+		{
+			dwDetectTime = pClientInfo->dwMesoNoChangeDetectTime;
+			break;
+		}
+	}
+
+	return dwDetectTime;
+}
+
+void CAutoManager::InitItemInfo(int nGameNo)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		memset(pClientInfo->aryItemInfo , 0, sizeof(pClientInfo->aryItemInfo));
+		pClientInfo->dwItemCount = 0;
+	}
+}
+
+void CAutoManager::AddItemInfo(int nGameNo, WCHAR* szItemName, DWORD dwItemCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->aryItemInfo[pClientInfo->dwItemCount].dwCount = dwItemCount;
+		wcscpy((WCHAR*)pClientInfo->aryItemInfo[pClientInfo->dwItemCount].szKrName, szItemName);
+		pClientInfo->dwItemCount++;
+	}
+}
+
+void CAutoManager::DeleteItemInfo(int nGameNo, int nItemIndex)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		for (DWORD dwIndex = nItemIndex; dwIndex < pClientInfo->dwItemCount - 1; dwIndex++)
+		{
+			pClientInfo->aryItemInfo[dwIndex] = pClientInfo->aryItemInfo[dwIndex + 1];
+		}
+		memset(&pClientInfo->aryItemInfo[pClientInfo->dwItemCount], 0, sizeof(ItemInfo));
+		pClientInfo->dwItemCount--;
+	}
+}
+
+DWORD CAutoManager::GetItemCount(int nGameNo)
+{
+	DWORD dwItemCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwItemCount = pClientInfo->dwItemCount;
+	}
+	return dwItemCount;
+}
+
+PItemInfo CAutoManager::GetItemInfo(int nGameNo, DWORD nItemIndex)
+{
+	PItemInfo pItemInfo = NULL;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		if (nItemIndex < pClientInfo->dwItemCount)
+		{
+			pItemInfo = &pClientInfo->aryItemInfo[nItemIndex];
+		}
+	}
+	return pItemInfo;
+}
+
+void CAutoManager::InitSkillInfo(int nGameNo)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		memset(pClientInfo->arySkillInfo, 0, sizeof(pClientInfo->arySkillInfo));
+		pClientInfo->dwSkillCount = 0;
+	}
+}
+
+void CAutoManager::AddSkillInfo(int nGameNo, WCHAR* szSkillType, WCHAR* szSkillName)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		wcscpy((WCHAR*)pClientInfo->arySkillInfo[pClientInfo->dwSkillCount].szEnType, szSkillType);
+		wcscpy((WCHAR*)pClientInfo->arySkillInfo[pClientInfo->dwSkillCount].szKrName, szSkillName);
+		pClientInfo->dwSkillCount++;
+	}
+}
+
+void CAutoManager::DeleteSkillInfo(int nGameNo, int nSkillIndex)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		for (DWORD dwIndex = nSkillIndex; dwIndex < pClientInfo->dwSkillCount - 1; dwIndex++)
+		{
+			pClientInfo->arySkillInfo[dwIndex] = pClientInfo->arySkillInfo[dwIndex + 1];
+		}
+		memset(&pClientInfo->arySkillInfo[pClientInfo->dwSkillCount], 0, sizeof(SkillInfo));
+		pClientInfo->dwSkillCount--;
+	}
+}
+
+DWORD CAutoManager::GetSkillCount(int nGameNo)
+{
+	DWORD dwSkillCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwSkillCount = pClientInfo->dwSkillCount;
+	}
+	return dwSkillCount;
+}
+
+PSkillInfo CAutoManager::GetSkillInfo(int nGameNo, DWORD nSkillIndex)
+{
+	PSkillInfo pSkillInfo = NULL;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		if (nSkillIndex < pClientInfo->dwSkillCount)
+		{
+			pSkillInfo = &pClientInfo->arySkillInfo[nSkillIndex];
+		}
+	}
+	return pSkillInfo;
+}
+
+BOOL CAutoManager::IsAuthorized(int nGameNo)
+{
+#if DEBUG_MODE
+	return TRUE;
+#else
+	BOOL bAuthority = FALSE;
+	PItemInfo pItemInfo = NULL;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+		bAuthority = pClientInfo->bAuthority;
+	return bAuthority;
+#endif
+}
+
+void CAutoManager::SetAuthority(int nGameNo, BOOL bAuthority)
+{
+	_VM_BEGIN_("SetAuthority");
+
+	PItemInfo pItemInfo = NULL;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bAuthority = bAuthority;
+		if(bAuthority == FALSE)
+			pClientInfo->dwAuthorityTime = 0;
+		else
+			pClientInfo->dwAuthorityTime = GetTickCount();
+	}
+
+	_VM_END_;
+}
+
+DWORD CAutoManager::GetAuthorityTime(int nGameNo)
+{
+	DWORD dwTime = 0;
+	PItemInfo pItemInfo = NULL;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwTime = pClientInfo->dwAuthorityTime;
+	}
+	return dwTime;
+}
+
+void CAutoManager::SetRunningTime(int nGameNo, DWORD dwRunTime)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwExecuteTime = dwRunTime;
+	}
+}
+
+DWORD CAutoManager::GetRunTime(int nGameNo)
+{
+	DWORD dwRunTime = FALSE;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwRunTime = pClientInfo->dwExecuteTime;
+	}
+
+	return dwRunTime;
+}
+
+void CAutoManager::SetLogined(int nGameNo, BOOL bLogined)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bLogined = bLogined;
+	}
+}
+
+BOOL CAutoManager::IsLogined(int nGameNo)
+{
+	BOOL bLogined = FALSE;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		bLogined = pClientInfo->bLogined;
+	}
+
+	return bLogined;
+}
+
+void CAutoManager::SetAutoStart(int nGameNo, BOOL bAutoStart)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bAutoStart = bAutoStart;
+	}
+}
+
+BOOL CAutoManager::IsAutoStart(int nGameNo)
+{
+	BOOL bAutoStart = FALSE;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		bAutoStart = pClientInfo->bAutoStart;
+	}
+
+	return bAutoStart;
+}
+
+int CAutoManager::GetAuthFailCount(int nGameNo)
+{
+	int nFailCount = GD_MAX_AUTH_FAIL_COUNT;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		nFailCount = pClientInfo->nAuthFailCount;
+	}
+
+	return nFailCount;
+}
+
+void CAutoManager::IncreaseAuthFailCount(int nGameNo, int nCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->nAuthFailCount += nCount;
+	}
+}
+
+void CAutoManager::ResetAuthFailCount(int nGameNo)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->nAuthFailCount = 0;
+	}
+}
+
+void CAutoManager::SetAuthWindowIdx(int nGameNo, DWORD dwWindowIdx)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwAuthWindowIndex = dwWindowIdx;
+	}
+}
+
+DWORD CAutoManager::GetAuthWindowIdx(int nGameNo)
+{
+	_VM_BEGIN_("GetAuthWindowIdx");
+
+	DWORD dwWindowIdx = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwWindowIdx = pClientInfo->dwAuthWindowIndex;
+	}
+	return dwWindowIdx;
+
+	_VM_END_;
+}
+
+DWORD CAutoManager::GetServer(int nGameNo)
+{
+	DWORD dwServer;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwServer = pClientInfo->dwServer;
+	}
+
+	return dwServer;
+}
+
+WCHAR* CAutoManager::GetCurName(int nGameNo)
+{
+	WCHAR* szName = NULL;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		szName = pClientInfo->szName;
+	}
+
+	return szName;
+}
+
+QWORD CAutoManager::GetGameMoney(int nGameNo)
+{
+	QWORD dwGameMoney;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwGameMoney = pClientInfo->dwGameMoney;
+	}
+
+	return dwGameMoney;
+}
+
+QWORD CAutoManager::GetGoldLeaf(int nGameNo)
+{
+	QWORD dwGoldLeaf;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwGoldLeaf = pClientInfo->dwGoldLeaf;
+	}
+
+	return dwGoldLeaf;
+}
+
+QWORD CAutoManager::GetCash(int nGameNo)
+{
+	QWORD dwCash;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCash = pClientInfo->dwCash;
+	}
+
+	return dwCash;
+}
+
+DWORD CAutoManager::GetMiniTicket(int nGameNo)
+{
+	DWORD dwMiniTicket;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwMiniTicket = pClientInfo->dwMiniTicket;
+	}
+
+	return dwMiniTicket;
+}
+
+BOOL CAutoManager::IsSendCharInfo(int nGameNo)
+{
+	BOOL bSendCharInfo;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		bSendCharInfo = pClientInfo->bSendCharInfo;
+	}
+
+	return bSendCharInfo;
+}
+
+void CAutoManager::SetCharacterInfo(PCharInfoPacket pCharacterInfo)
+{
+	int nGameNo = pCharacterInfo->nEmulNo;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwServer = pCharacterInfo->dwServer;
+
+		QWORD qwAllMoney = pClientInfo->qwGameRedMoney + pClientInfo->dwGameMoney;
+		QWORD qwMoney = pCharacterInfo->qwGameRedMoney + pCharacterInfo->dwGameMoney;
+		if (pCharacterInfo->bIsExpeditionCircuit || qwAllMoney != qwMoney || pClientInfo->dwHuntStatus == e_HuntStatus_Episode || pClientInfo->dwHuntStatus == e_HuntStatus_GuildLadder || pClientInfo->dwHuntStatus == e_HuntStatus_Expedition || pClientInfo->dwHuntStatus == e_HuntStatus_Cooking)
+			SetMesoNoChangeDetectedTime(nGameNo, GetTickCount());
+		pClientInfo->dwGameMoney = pCharacterInfo->dwGameMoney;
+		pClientInfo->qwGameRedMoney = pCharacterInfo->qwGameRedMoney;
+		memset(pClientInfo->szName, 0, sizeof(pClientInfo->szName));
+		wcscpy(pClientInfo->szName, pCharacterInfo->szName);
+		pClientInfo->dwGoldLeaf = pCharacterInfo->dwGoldLeaf;
+		pClientInfo->dwCash = pCharacterInfo->dwCash;
+		pClientInfo->dwMiniTicket = pCharacterInfo->dwMiniTicket;
+		pClientInfo->dwLevel = pCharacterInfo->nLevel;
+		pClientInfo->dwInvenEmptyCount = pCharacterInfo->nInvenEmptySlot;
+		pClientInfo->dwPartyMemCnt = pCharacterInfo->nParty;
+		pClientInfo->bSendCharInfo = TRUE;
+		pClientInfo->dwBattlePoint = pCharacterInfo->dwBattlePoint;
+		pClientInfo->dwStarForce = pCharacterInfo->dwStarForce;
+		pClientInfo->dwJob = pCharacterInfo->dwJob;
+		pClientInfo->dwCurHuntState = pCharacterInfo->dwCurHuntState;
+		pClientInfo->qwCharacterNo = pCharacterInfo->qwCharacterNo;
+		pClientInfo->dwAdventurePoint = pCharacterInfo->dwAdventurePoint;
+		pClientInfo->dwCurChannel = pCharacterInfo->dwCurChannel;
+		pClientInfo->bIsStrangerExist = pCharacterInfo->bIsStrangerExist;
+		pClientInfo->bAuctionSellerAccount = pCharacterInfo->bIsAuctionSeller;
+		pClientInfo->bIsAutoPlayAvailable = pCharacterInfo->bIsAutoPlayAvailable;
+		pClientInfo->dwCharacterSlotNo = pCharacterInfo->nCharacterSlotNo;
+		pClientInfo->qwStorageGold = pCharacterInfo->qwStorageMoney;
+	}
+}
+
+/*
+void CAutoManager::SetCharacterInfo(int nGameNo, DWORD dwServer, WCHAR* szName, QWORD dwGameMoney, QWORD dwGoldLeaf, QWORD dwCash, DWORD dwMiniTicket, DWORD dwCharLevel, DWORD dwParty, DWORD dwInvenCnt, QWORD qwGameRedMoney, DWORD dwBattlePoint, DWORD dwStarForce, DWORD dwJob, DWORD dwCurHuntState, QWORD qwCharacterNo, DWORD dwAdevnturePoint, DWORD dwCurChannel, DWORD bIsStrangerExist)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwServer = dwServer;
+		
+		QWORD qwAllMoney = pClientInfo->qwGameRedMoney + pClientInfo->dwGameMoney;
+		QWORD qwMoney = qwGameRedMoney + dwGameMoney;
+		if (qwAllMoney != qwMoney || pClientInfo->dwHuntStatus == e_HuntStatus_Episode || pClientInfo->dwHuntStatus == e_HuntStatus_GuildLadder || pClientInfo->dwHuntStatus == e_HuntStatus_Expedition)
+			SetMesoNoChangeDetectedTime(nGameNo, GetTickCount());
+		pClientInfo->dwGameMoney = dwGameMoney;
+		pClientInfo->qwGameRedMoney = qwGameRedMoney;
+		memset(pClientInfo->szName, 0, sizeof(pClientInfo->szName));
+		wcscpy(pClientInfo->szName, szName);
+		pClientInfo->dwGoldLeaf = dwGoldLeaf;
+		pClientInfo->dwCash = dwCash;
+		pClientInfo->dwMiniTicket = dwMiniTicket;
+		pClientInfo->dwLevel = dwCharLevel;
+		pClientInfo->dwInvenEmptyCount = dwInvenCnt;
+		pClientInfo->dwPartyMemCnt = dwParty;
+		pClientInfo->bSendCharInfo = TRUE;
+		pClientInfo->dwBattlePoint = dwBattlePoint;
+		pClientInfo->dwStarForce = dwStarForce;
+		pClientInfo->dwJob = dwJob;
+		pClientInfo->dwCurHuntState = dwCurHuntState;
+		pClientInfo->qwCharacterNo = qwCharacterNo;
+		pClientInfo->dwAdventurePoint = dwAdevnturePoint;
+		pClientInfo->dwCurChannel = dwCurChannel;
+		pClientInfo->bIsStrangerExist = bIsStrangerExist;
+	}
+}*/
+
+QWORD CAutoManager::GetCurExp(int nGameNo)
+{
+	QWORD dwExp;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwExp = pClientInfo->dwExp;
+	}
+
+	return dwExp;
+}
+
+DWORD CAutoManager::GetCurXPos(int nGameNo)
+{
+	DWORD dwXPos;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwXPos = pClientInfo->dwXPos;
+	}
+
+	return dwXPos;
+}
+
+DWORD CAutoManager::GetCurYPos(int nGameNo)
+{
+	DWORD dwYPos;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwYPos = pClientInfo->dwYPos;
+	}
+
+	return dwYPos;
+}
+
+DWORD CAutoManager::GetHuntStatus(int nGameNo)
+{
+	int dwStatus = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwStatus = pClientInfo->dwHuntStatus;
+	}
+
+	return dwStatus;
+}
+
+void CAutoManager::SetHuntStatus(int nGameNo, QWORD dwExp, DWORD dwXPos, DWORD dwYPos, DWORD dwStatus)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwExp = dwExp;
+		pClientInfo->dwXPos = dwXPos;
+		pClientInfo->dwYPos = dwYPos;
+		pClientInfo->dwHuntStatus = dwStatus;
+	}
+}
+
+DWORD CAutoManager::GetMiniCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwMiniCount;
+	}
+
+	return dwCount;
+}
+
+void CAutoManager::SetMiniCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwMiniCount = dwCount;
+	}
+}
+
+DWORD CAutoManager::GetDailyCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwDailyCount;
+	}
+
+	return dwCount;
+}
+
+void CAutoManager::SetDailyCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwDailyCount = dwCount;
+	}
+}
+
+DWORD CAutoManager::GetEliteCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwEliteCount;
+	}
+
+	return dwCount;
+}
+
+void CAutoManager::SetEliteCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwEliteCount = dwCount;
+	}
+}
+
+DWORD CAutoManager::GetMonsterCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwMonsterCount;
+	}
+
+	return dwCount;
+}
+
+void CAutoManager::SetMonsterCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwMonsterCount = dwCount;
+	}
+}
+
+DWORD CAutoManager::GetMulungCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwMulungCount;
+	}
+
+	return dwCount;
+}
+
+void CAutoManager::SetMulungCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwMulungCount = dwCount;
+	}
+}
+
+DWORD CAutoManager::GetPirateCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwPirateCount;
+	}
+
+	return dwCount;
+}
+
+void CAutoManager::SetPirateCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwPirateCount = dwCount;
+	}
+}
+
+DWORD CAutoManager::GetPyramidCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwPyramidCount;
+	}
+
+	return dwCount;
+}
+
+void CAutoManager::SetPyramidCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwPyramidCount = dwCount;
+	}
+}
+
+DWORD CAutoManager::GetEvolvingCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwEvolvingCount;
+	}
+
+	return dwCount;
+}
+
+DWORD CAutoManager::GetCookingCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwCookingCount;
+	}
+
+	return dwCount;
+}
+
+void CAutoManager::SetCookingCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwCookingCount = dwCount;
+	}
+}
+
+DWORD CAutoManager::GetMTowerCount(int nGameNo)
+{
+	int dwCount = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwCount = pClientInfo->dwMTowerCount;
+	}
+
+	return dwCount;
+}
+
+void CAutoManager::SetMTowerCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwMTowerCount = dwCount;
+	}
+}
+
+DWORD CAutoManager::GetTreasureBuyed(int nGameNo)
+{
+	DWORD dwBuyed = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwBuyed = pClientInfo->bBuyedTreasure;
+	}
+
+	return dwBuyed;
+}
+
+void CAutoManager::SetTreasureBuyed(int nGameNo, DWORD dwBuyed)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bBuyedTreasure = dwBuyed;
+	}
+}
+
+DWORD CAutoManager::GetEpisodeCleared(int nGameNo)
+{
+	DWORD dwBuyed = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwBuyed = pClientInfo->bEpisodeCleared;
+	}
+
+	return dwBuyed;
+}
+
+void CAutoManager::SetEpisodeCleared(int nGameNo, DWORD dwCleared)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bEpisodeCleared = dwCleared;
+	}
+}
+
+DWORD CAutoManager::GetGuildDungeonClreared(int nGameNo)
+{
+	DWORD dwBuyed = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwBuyed = pClientInfo->bGuildDungeonCleared;
+	}
+
+	return dwBuyed;
+}
+
+void CAutoManager::SetGuildDungeonClreared(int nGameNo, DWORD dwCleared)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bGuildDungeonCleared = dwCleared;
+	}
+}
+
+DWORD CAutoManager::GetExpeditionDungeonCleared(int nGameNo)
+{
+	DWORD dwBuyed = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwBuyed = pClientInfo->dwExpeditionCleared;
+	}
+
+	return dwBuyed;
+}
+
+void CAutoManager::SetExpeditionDungeonCleared(int nGameNo, DWORD dwCleared)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwExpeditionCleared = dwCleared;
+	}
+}
+
+DWORD CAutoManager::GetDimensionCleared(int nGameNo)
+{
+	DWORD dwBuyed = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwBuyed = pClientInfo->bDimensionCleared;
+	}
+
+	return dwBuyed;
+}
+
+void CAutoManager::SetDimensionCleared(int nGameNo, DWORD dwCleared)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bDimensionCleared = dwCleared;
+	}
+}
+
+DWORD CAutoManager::GetDisassembleFinished(int nGameNo)
+{
+	DWORD dwBuyed = 0;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		dwBuyed = pClientInfo->bDisassembleCleared;
+	}
+
+	return dwBuyed;
+}
+
+void CAutoManager::SetDisassembleFinished(int nGameNo, DWORD dwCleared)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bDisassembleCleared = dwCleared;
+	}
+}
+
+void CAutoManager::SetEvolvingCount(int nGameNo, DWORD dwCount)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->dwEvolvingCount = dwCount;
+	}
+}
+
+BOOL CAutoManager::IsDownloading(int nGameNo)
+{
+	BOOL bDownload = FALSE;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		bDownload = pClientInfo->bDownloading;
+	}
+	return bDownload;
+}
+
+void CAutoManager::SetDownloading(int nGameNo, BOOL bDownload)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bDownloading = bDownload;
+	}
+}
+
+void CAutoManager::SetTouchScreenShowed(int nGameNo, BOOL bShowed)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo != NULL)
+	{
+		pClientInfo->bTouchScreenShowed = bShowed;
+	}
+}
+
+void CAutoManager::UnpackResourceFiles(E_EmulatorType nEmulType, int nGameNo)
+{
+	_VM_BEGIN_("UnpackResourceFiles");
+
+	CString strSecretDir = GetSecretDirectoryPath();
+	CString strFileName = _T("");
+
+	unsigned char* pBuffer = NULL;
+	int nSize = 0;
+
+	gCryString(GD_STR_RESOURCE_BINARY);
+
+	pBuffer = GetBinDataFromRes(IDR_ARM_ENGINE, g_strGD_STR_RESOURCE_BINARY, &nSize);
+
+	CString strEngineFile = GD_STR_ENGINE_FILE_NAME;
+	strFileName = strSecretDir + strEngineFile;
+	if (pBuffer != NULL)
+	{
+		WriteToFile(strFileName, pBuffer, nSize);
+		delete[] pBuffer;
+		pBuffer = NULL;
+	}
+
+	pBuffer = GetBinDataFromRes(IDR_INJECT_LIB, g_strGD_STR_RESOURCE_BINARY, &nSize);
+
+	strFileName = strSecretDir + GD_STR_INJECTER_FILE_NAME;
+	if (pBuffer != NULL)
+	{
+		WriteToFile(strFileName, pBuffer, nSize);
+		delete[] pBuffer;
+		pBuffer = NULL;
+	}
+
+	/*pBuffer = GetBinDataFromRes(IDR_BRIDGE_LIB, g_strGD_STR_RESOURCE_BINARY, &nSize);
+	strFileName = strSecretDir + GD_STR_INJECT_BRIDGE_NAME;
+	if (pBuffer != NULL)
+	{
+		WriteToFile(strFileName, pBuffer, nSize);
+		delete[] pBuffer;
+		pBuffer = NULL;
+	}*/
+
+	_VM_END_;
+}
+
+void CAutoManager::CopyEngineFile(E_EmulatorType nEmulType, int nGameNo)
+{
+	_VM_BEGIN_("CopyEngineFile");
+
+	CString strSecretDir = GetSecretDirectoryPath();
+	CString strAppPath = GetAppPath();
+	CString strNewFileName = _T("");
+	CString strOrgFileName = _T("");
+
+	strOrgFileName = strAppPath + _T("\\nox_bin\\AutoEngine\\armeabi-v7a\\FZG");
+	strNewFileName = strSecretDir + GD_STR_ENGINE_FILE_NAME;
+	CopyFile(strOrgFileName, strNewFileName, FALSE);
+
+	strOrgFileName = strAppPath + _T("\\nox_bin\\Inject\\x86\\inject");
+	strNewFileName = strSecretDir + GD_STR_INJECTER_FILE_NAME;
+	CopyFile(strOrgFileName, strNewFileName, FALSE);
+
+	/*strOrgFileName = strAppPath + _T("\\nox_bin\\Bridge\\x86\\libvcore.so");
+	strNewFileName = strSecretDir + GD_STR_INJECT_BRIDGE_NAME;
+	CopyFile(strOrgFileName, strNewFileName, FALSE);*/
+
+	_VM_END_;
+}
+
+void CAutoManager::RemoveSecretFiles()
+{
+	_VM_BEGIN_("RemoveSecretFiles");
+
+	CString strSecretDir = GetSecretDirectoryPath();
+	CString strFilePath;
+	
+	strFilePath = strSecretDir + GD_STR_ENGINE_FILE_NAME;
+	DeleteFile(strFilePath);
+
+	strFilePath = strSecretDir + GD_STR_INJECTER_FILE_NAME;
+	DeleteFile(strFilePath);
+
+	strFilePath = strSecretDir + GD_STR_INJECT_BRIDGE_NAME;
+	DeleteFile(strFilePath);
+
+	strFilePath = strSecretDir + GD_STR_AUTO_WORK_SETTING_NAME;
+	DeleteFile(strFilePath);
+
+	_VM_END_;
+}
+
+int CAutoManager::ExportGameId(int nGameNo, char* szNpsn, char* szNpToken)
+{
+	//_VM_BEGIN_("ExportGameId");
+
+	int nRes = 0;
+
+	theMainDlg->ShowAccountCurStatus(nGameNo, _T("導出中..."));
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+
+	if (theMainDlg->GetSettingInfo()->bUseLDPlayer9Version == TRUE)
+	{
+		if (IsAdbConnected(nGameNo) == TRUE)
+		{
+			ExecuteAdbCommand(nGameNo, _T(" root"));
+			Sleep(2000);
+			ExecuteAdbCommandShared(_T(" kill-server"));
+			Sleep(2000);
+			ExecuteAdbCommandShared(_T(" start-server"));
+			Sleep(6000);
+			TryReconnectAdb(nGameNo, TRUE);
+		}
+		else
+		{
+			return -1;
+		}
+	}
+
+	if (IsAdbConnected(nGameNo) == TRUE)
+	{
+		if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+		{
+			CString strCmd;
+			CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+			CString strSecretDir = GetSecretDirectoryPath();
+			CString strFilePath = strSecretDir + _T("id.xml");
+			DeleteFile(strFilePath);
+
+			CString strNPSNFileName = _T("NPSNSPref.xml");
+			CString strPrefPath = _T("/data/data/com.nexon.maplem.global/shared_prefs");
+			strCmd.Format(_T("/c %sadb -s %s%d pull \"%s/%s\" \"%s\""),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strPrefPath.GetBuffer(), strNPSNFileName.GetBuffer(), strFilePath);
+			ShellExecute(NULL, _T("open"), _T("cmd.exe"), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(500);
+
+			CFile file;
+			if (file.Open(strFilePath, CFile::modeRead) == TRUE)
+			{
+
+				int nSize = (int)file.GetLength();
+				char* pBuffer = new char[nSize];
+				do 
+				{
+					file.Read(pBuffer, nSize);
+
+					char* szToyInfo = strstr(pBuffer, "\"toy\">");
+					if (szToyInfo == NULL)
+						break;
+					char* szToyEnd = strstr(szToyInfo, "</string>");
+					if (szToyEnd != NULL)
+						*szToyEnd = '\0';
+
+					WCHAR wszToyInfo[4096] = { 0, };
+					SF_Utf8ToUnicode(wszToyInfo, szToyInfo);
+					CString strToy;
+					strToy.Format(_T("%s"), wszToyInfo);
+					strToy.Replace(_T("&quot;"), _T(""));
+
+					int nPos = strToy.Find(_T("nptoken"));
+					if (nPos > -1)
+					{
+						nPos += _tcslen(_T("nptoken"));
+						int nEndPos1 = strToy.Find(_T(","), nPos);
+						if (nEndPos1 == -1)
+							nEndPos1 = strToy.Find(_T("}"), nPos);
+						if (nEndPos1 > -1)
+						{
+							CString strToken = strToy.Mid(nPos, nEndPos1 - nPos);
+							strToken.Remove(':');
+							SF_UnicodeToUtf8(szNpToken, strToken.GetBuffer());
+						}
+						else
+							break;
+					}
+					else
+						break;
+
+					nPos = 0;
+					do
+					{
+						nPos = strToy.Find(_T("npsn"), nPos);
+						if (nPos > -1)
+						{
+							nPos += _tcslen(_T("npsn"));
+							int nEndPos1 = strToy.Find(_T(","), nPos);
+							if (nEndPos1 == -1)
+								nEndPos1 = strToy.Find(_T("}"), nPos);
+							if (nEndPos1 > -1)
+							{
+								CString strNpsn = strToy.Mid(nPos, nEndPos1 - nPos);
+								if (strNpsn.GetLength() < 6)
+									nPos = nEndPos1;
+								else
+								{
+									strNpsn.Remove(':');
+									SF_UnicodeToUtf8(szNpsn, strNpsn.GetBuffer());
+									nRes = 1;
+								}
+							}
+							else
+								break;
+						}
+						else
+							break;
+					} while (TRUE);
+
+					if (nRes != 1)
+					{
+						nPos = strToy.Find(_T(",userId:"));
+						if (nPos > -1)
+						{
+							nPos += _tcslen(_T(",userId:"));
+							int nEndPos1 = strToy.Find(_T(","), nPos);
+							if (nEndPos1 == -1)
+								nEndPos1 = strToy.Find(_T("}"), nPos);
+							if (nEndPos1 > -1)
+							{
+								CString strNpsn = strToy.Mid(nPos, nEndPos1 - nPos);
+								if (strNpsn.GetLength() < 6)
+									nPos = nEndPos1;
+								else
+								{
+									SF_UnicodeToUtf8(szNpsn, strNpsn.GetBuffer());
+									nRes = 1;
+								}
+							}
+							else
+								break;
+						}
+						else
+							break;
+					}
+				} while (FALSE);
+
+				delete[] pBuffer;
+				file.Close();
+				DeleteFile(strFilePath);
+			}
+		}
+	}
+	else
+		nRes = -1;
+
+	return nRes;
+
+	//_VM_END_;
+}
+
+int CAutoManager::ImportGameId(int nGameNo, char* szNpsn, char* szNpToken)
+{
+	_VM_BEGIN_("ImportGameId");
+
+	int bImport = 0;
+
+	theMainDlg->ShowAccountCurStatus(nGameNo, _T("導入中..."));
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (theMainDlg->GetSettingInfo()->bUseLDPlayer9Version == TRUE)
+	{
+		if (IsAdbConnected(nGameNo) == TRUE)
+		{
+			ExecuteAdbCommand(nGameNo, _T(" root"));
+			Sleep(1000);
+			TryReconnectAdb(nGameNo, TRUE);
+		}
+		else
+		{
+			return -1;
+		}
+	}
+
+	if (IsAdbConnected(nGameNo))
+	{
+		if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+		{
+			CString strCmd;
+			CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+			CString strSecretDir = GetSecretDirectoryPath();
+			CString strFileName = _T("");
+
+			gCryString(GD_STR_GAME_ID_FILE_NAME);
+			strFileName = strSecretDir + g_strGD_STR_GAME_ID_FILE_NAME;
+			CString strContent = _T("");
+			strContent.Format(GD_STR_NPSNS_CONTENT, szNpsn, szNpToken);
+			int nLen = WideCharToMultiByte(CP_UTF8, 0, strContent, -1, NULL, 0, NULL, NULL);
+			char* pBuffer = new char[nLen];
+			WideCharToMultiByte(CP_UTF8, 0, strContent, -1, pBuffer, nLen, NULL, NULL);
+			CFile file;
+			if (file.Open(strFileName, CFile::modeCreate | CFile::modeWrite) == TRUE)
+			{
+				file.Write(pBuffer, nLen - 1);
+				file.Close();
+			}
+			delete[] pBuffer;
+
+			gCryString(GD_STR_MAPLE_SHARED_PREFS_PATH);
+			CString strPrefPath = g_strGD_STR_MAPLE_SHARED_PREFS_PATH;
+			gCryString(GD_STR_NPSNSPREF_FILE_NAME);
+			CString strOpen = _T("open");
+			CString strCmdExe = _T("cmd.exe");
+			CString strNPSNFileName = g_strGD_STR_NPSNSPREF_FILE_NAME;
+
+			/*gCryString(GD_STR_EMPTY_GUEST_SHELL_1);
+			CString strShellFormat1 = g_strGD_STR_EMPTY_GUEST_SHELL_1;
+			strCmd.Format(strShellFormat1.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+				strPrefPath.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(500);
+
+			gCryString(GD_STR_MAPLE_APP_WEBVIEW_PATH);
+			CString strAppWebviewPath = g_strGD_STR_MAPLE_APP_WEBVIEW_PATH;
+			strCmd.Format(strShellFormat1.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+				strAppWebviewPath.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(500);*/
+
+			gCryString(GD_STR_EMPTY_GUEST_SHELL_3);
+			CString strShellFormat3 = g_strGD_STR_EMPTY_GUEST_SHELL_3;
+			strCmd.Format(strShellFormat3.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+				strPrefPath.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(500);
+
+			gCryString(GD_STR_DEL_GUEST_FILE_FORMAT);
+			CString strDelGuestFile = g_strGD_STR_DEL_GUEST_FILE_FORMAT;
+			strCmd.Format(strDelGuestFile.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+				strPrefPath.GetBuffer(), strNPSNFileName.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(500);
+
+			gCryString(GD_STR_PUSH_GUEST_FILE);
+			CString strPushGuestFile = g_strGD_STR_PUSH_GUEST_FILE;
+			strCmd.Format(strPushGuestFile.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strFileName, strPrefPath.GetBuffer(), strNPSNFileName.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(500);
+
+			/*gCryString(GD_STR_PLAYERPREFS_FILE_NAME);
+			CString strPlayerPrefName = g_strGD_STR_PLAYERPREFS_FILE_NAME;
+
+			strCmd.Format(_T("/c %sadb -s %s%d push \"%s\" \"%s/%s\""), g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strGlobalPref, strPrefPath.GetBuffer(), strPlayerPrefName.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(500);*/
+
+			DeleteFile(strFileName);
+			//DeleteFile(strGlobalPref);
+
+			return 1;
+		}
+	}
+	else
+		return -1;
+
+	return 0;
+	_VM_END_;
+}
+
+BOOL CAutoManager::SetEmptyGuest(int nGameNo)
+{
+	BOOL bRet = FALSE;
+
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+
+	if (IsAdbConnected(nGameNo) == FALSE)
+		return bRet;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		CString strCmd;
+		CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+		CString strSecretDir = GetSecretDirectoryPath();
+		CString strFileName = _T("");
+
+		gCryString(GD_STR_GAME_ID_FILE_NAME);
+		CString strGameIDFileName = g_strGD_STR_GAME_ID_FILE_NAME;
+		strFileName = strSecretDir + strGameIDFileName;
+
+		int nSize = 0;
+		gCryString(GD_STR_RESOURCE_BINARY);
+		unsigned char* pBuffer = GetBinDataFromRes(IDR_NPSNS_EMPTY, g_strGD_STR_RESOURCE_BINARY, &nSize);
+		if (pBuffer != NULL)
+		{
+			CFile file;
+			if (file.Open(strFileName, CFile::modeCreate | CFile::modeWrite) == TRUE)
+			{
+				file.Write(pBuffer, nSize);
+				file.Close();
+			}
+			delete[] pBuffer;
+		}
+
+		gCryString(GD_STR_MAPLE_SHARED_PREFS_PATH);
+		CString strPrefPath = g_strGD_STR_MAPLE_SHARED_PREFS_PATH;
+
+		gCryString(GD_STR_EMPTY_GUEST_SHELL_1);
+		CString strShellFormat1 = g_strGD_STR_EMPTY_GUEST_SHELL_1;
+		strCmd.Format(strShellFormat1.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+			strPrefPath.GetBuffer());
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(500);
+
+		gCryString(GD_STR_MAPLE_APP_WEBVIEW_PATH);
+		CString strAppWebviewPath = g_strGD_STR_MAPLE_APP_WEBVIEW_PATH;
+		strCmd.Format(strShellFormat1.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+			strAppWebviewPath.GetBuffer());
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(500);
+
+		gCryString(GD_STR_EMPTY_GUEST_SHELL_3);
+		CString strShellFormat3 = g_strGD_STR_EMPTY_GUEST_SHELL_3;
+		strCmd.Format(strShellFormat3.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+			strPrefPath.GetBuffer());
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(500);
+
+		gCryString(GD_STR_NPSNSPREF_FILE_NAME);
+		CString strNPSNFileName = g_strGD_STR_NPSNSPREF_FILE_NAME;
+		gCryString(GD_STR_EMPTY_GUEST_SHELL_4);
+		CString strShellFormat4 = g_strGD_STR_EMPTY_GUEST_SHELL_4;
+		strCmd.Format(strShellFormat4.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strFileName, strPrefPath.GetBuffer(), strNPSNFileName.GetBuffer());
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(500);
+
+		CString strDelInstall = _T("/c %sadb -s %s%d shell  rm -r \"data/data/com.nexon.maplem.global/app_fiverocks/install\"");
+		strCmd.Format(strDelInstall.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(500);
+
+		DeleteFile(strFileName);
+
+		bRet = TRUE;
+	}
+
+	return bRet;
+}
+
+BOOL CAutoManager::ChangeGoogleAdvertiseID(int nGameNo)
+{
+	BOOL bChange = FALSE;
+
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL && IsAdbConnected(nGameNo))
+	{
+		CString strCmd;
+		CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+		strCmd.Format(_T("/c %sadb -s %s%d shell rm -f /data/data/com.google.android.gms/shared_prefs/adid_settings.xml"),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		bChange = TRUE;
+	}
+
+	return bChange;
+}
+
+BOOL CAutoManager::ChangeAndroidId(int nGameNo, int nDigitNum)
+{
+	_VM_BEGIN_("ChangeAndroidId");
+	BOOL bChange = FALSE;
+	char szAlphaDigit[] = "abcdefghijklmnopqrstuvwxyz01234567890";
+	int nLen = strlen(szAlphaDigit);
+
+	if (m_strEmulatorPath.IsEmpty() == FALSE)
+	{
+		QuitEmulator(nGameNo);
+		Sleep(2000);
+
+		char szAndroidId[MEDIUM_STRING_LEN];
+		memset(szAndroidId, 0, sizeof(szAndroidId));
+
+		srand(GetTickCount());
+
+		for (int i = 0; i < nDigitNum; i++)
+		{
+			int nRandIdx = rand() % nLen;
+			szAndroidId[i] = szAlphaDigit[nRandIdx];
+		}
+		szAndroidId[nDigitNum] = '\0';
+		/*sprintf(szAndroidId, "%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x",
+			rand() % 16, rand() % 16, rand() % 16, rand() % 16, rand() % 16, rand() % 16, rand() % 16, rand() % 16,
+			rand() % 16, rand() % 16, rand() % 16, rand() % 16, rand() % 16, rand() % 16, rand() % 16, rand() % 16);*/
+
+		gCryString(GD_STR_MOMO_CONFIG_FILE_NAME_FORMAT);
+		CString sConfigFileName = _T("");
+		sConfigFileName.Format(g_strGD_STR_MOMO_CONFIG_FILE_NAME_FORMAT, m_strEmulatorPath, nGameNo + 1);
+
+		char* pOldBuffer = NULL;
+		char* pNewBuffer = NULL;
+		int nFileSize = 0;
+
+		CFile file;
+
+		if (file.Open(sConfigFileName, CFile::modeRead) == TRUE)
+		{
+			nFileSize = (int)file.GetLength();
+			pOldBuffer = new char[nFileSize + 1];
+			memset(pOldBuffer, 0, nFileSize + 1);
+			file.Read(pOldBuffer, nFileSize);
+
+			int a = strlen(pOldBuffer);
+
+			file.Close();
+		}
+
+		if (pOldBuffer != NULL)
+		{
+			char* pStart = strstr(pOldBuffer, GD_STR_MOMO_ANDROID_ID_PATTERN);
+			if (pStart != NULL)
+			{
+				pStart += strlen(GD_STR_MOMO_ANDROID_ID_PATTERN) + 4;
+				char* pEnd = strstr(pStart, "\",");
+				if (pEnd != NULL)
+				{
+					nFileSize += strlen(szAndroidId) - (pEnd - pStart);
+
+					pNewBuffer = new char[nFileSize + 1];
+					memset(pNewBuffer, 0, nFileSize + 1);
+					char* pTemp = pNewBuffer;
+
+					strncpy(pTemp, pOldBuffer, pStart - pOldBuffer);
+					pTemp += pStart - pOldBuffer;
+					strcpy(pTemp, szAndroidId);
+					pTemp += strlen(szAndroidId);
+					strcpy(pTemp, pEnd);
+
+					if (file.Open(sConfigFileName, CFile::modeWrite) == TRUE)
+					{
+						file.Write(pNewBuffer, nFileSize);
+						file.Close();
+					}
+
+					delete[] pNewBuffer;
+				}
+			}
+
+			delete[] pOldBuffer;
+		}
+	}
+
+	return bChange;
+	_VM_END_;
+}
+
+/////////////////////////////////////  2018-12-30 Added by KCB, Shadowsocksr vpn connect
+/*
+void GetVpnAddress(TCHAR* szServerAddr, TCHAR* tszFilePath)
+{
+	char szBuf[MAX_READ_LEN] = { 0, };
+	FILE* pFile;
+	pFile = _wfopen(tszFilePath, _T("r"));
+	if (pFile)
+	{
+		int nReadBytes = fread(szBuf, 1, MAX_READ_LEN, pFile);
+		if (nReadBytes > 0)
+		{
+			char* szServ = strstr(szBuf, "\"server\"");
+			if (!szServ)
+				return;
+			szServ += strlen("\"server\"");
+			char* szStart = strstr(szServ, "\"");
+			szStart++;
+			char* szEnd = strstr(szStart, "\"");
+			if (szEnd)
+				szStart[szEnd - szStart] = '\0';
+			SF_Utf8ToUnicode(szServerAddr, szStart);
+		}
+		fclose(pFile);
+	}
+}
+
+void CAutoManager::CreateConfFiles(int nGameNo)
+{
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		CString strCmd;
+		CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+		CString strSecretDir = GetSecretDirectoryPath();
+		CString strFileName = _T("");
+		strFileName = strSecretDir + GD_STR_SSR_Local_Nat_Conf;
+
+		gCryString(GD_STR_SHADOWSOCKSR_CONF_PATH);
+		CString strConfPath = g_strGD_STR_SHADOWSOCKSR_CONF_PATH;
+		strCmd.Format(_T("/c %sadb -s %s%d pull \"%s\" \"%s\""),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strConfPath.GetBuffer(), strFileName);
+		ShellExecute(NULL, _T("open"), _T("cmd.exe"), strCmd.GetBuffer(), m_strEmulatorPath, SW_HIDE);
+
+		Sleep(1000);
+
+		if (IsFileExist(strFileName.GetBuffer()))
+		{
+			strCmd.Format(_T("/c %sadb -s %s%d shell \"cp %s data/data/in.zhaoj.shadowsocksr/ss-local-nat.conf\""),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strConfPath.GetBuffer());
+			ShellExecute(NULL, _T("open"), _T("cmd.exe"), strCmd.GetBuffer(), m_strEmulatorPath, SW_HIDE);
+
+			CString strRedSockPath = strSecretDir + GD_STR_SSR_RedSock_Conf;
+			FILE *pFile;
+			pFile = _wfopen(strRedSockPath.GetBuffer(), _T("w+"));
+			if (pFile)
+			{
+				char szBuf[] = "base {\nlog_debug = off;\nlog_info = off;\nlog = stderr;\ndaemon = off;\n	redirector = iptables;\n}\nredsocks {\nlocal_ip = 127.0.0.1;\nlocal_port = 8123;\nip = 127.0.0.1;\n	port = 3008;\n	type = socks5;\n}";
+				fwrite(szBuf, 1, strlen(szBuf), pFile);
+				fclose(pFile);
+			}
+			CString strCmd;
+			strCmd.Format(_T("/c %sadb -s %s%d push \"%s\" \"data/data/in.zhaoj.shadowsocksr/redsocks-nat.conf\""), g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strRedSockPath.GetBuffer());
+			ShellExecute(NULL, _T("open"), _T("cmd.exe"), strCmd.GetBuffer(), m_strEmulatorPath, SW_HIDE);
+		}
+	}
+}*/
+
+void CAutoManager::PushHostFile(int nGameNo)
+{
+	CString strSecretDir = GetSecretDirectoryPath();
+
+	unsigned char* pBuffer = NULL;
+	int nSize = 0;
+	pBuffer = GetBinDataFromRes(IDR_HOST_FILE, "IDR_BINARY", &nSize);
+	CString strFileName = strSecretDir + _T("idxb");
+	if (pBuffer != NULL)
+	{
+		WriteToFile(strFileName, pBuffer, nSize);
+		delete[] pBuffer;
+		pBuffer = NULL;
+	}
+
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	CString strCmd;
+	CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+	strCmd.Format(_T("/c adb -s %s%d push \"%s\" \"/system/etc/hosts\""), strDeviceName, pClientInfo->dwPortNo, strFileName.GetBuffer());
+	ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+
+	Sleep(1500);
+
+	DeleteFile(strFileName);
+}
+
+BOOL CAutoManager::ExecuteSSRVpn(int nGameNo)
+{
+	BOOL bExecuted = FALSE;
+
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		CEmulater momoEmul(m_strEmulatorPath.GetBuffer(), _T("adb"), NULL);
+		theMainDlg->AddUILog(nGameNo, _T("啟動ShadowSocksr"));
+
+		momoEmul.RunApp(pClientInfo->dwPortNo, GD_STR_SSR_ACTIVITY_NAME);
+		Sleep(5000);
+/*
+		momoEmul.InputTouch2(pClientInfo->dwPortNo, 720, 430);
+		Sleep(5000);
+
+		gCryString(GD_STR_SSR_VPN_NAME);
+		CString strVPNName = g_strGD_STR_SSR_VPN_NAME;
+		AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, strVPNName.GetBuffer(), m_strEmulatorPath.GetBuffer());
+		Sleep(3000);*/
+		EMULATOR_INFO* pEmulaterInfo = theMainDlg->GetEmulatorInfo();
+		int nOffsetX = pEmulaterInfo->dwResolutionX - (46 * pEmulaterInfo->dwResolutionDpi / 160);
+		int nOffsetY = 72 * pEmulaterInfo->dwResolutionDpi / 160;
+		momoEmul.InputTouch(pClientInfo->dwPortNo, nOffsetX, nOffsetY);
+		Sleep(3000);
+		momoEmul.InputTouch(pClientInfo->dwPortNo, nOffsetX, nOffsetY);
+		Sleep(7000);
+		BOOL bAdbConnected = IsAdbConnected(nGameNo);
+		while(bAdbConnected == FALSE)
+		{
+			theMainDlg->AddUILog(nGameNo, _T("VPN狀態檢查中"));
+			momoEmul.RunCommand(0, L"kill-server");
+			Sleep(2000);
+			momoEmul.RunCommand(0, L"start-server");
+			Sleep(3000);
+			bAdbConnected = IsAdbConnected(nGameNo);
+		};
+		// 		CString strCmd;
+// 		CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+// 		CString strSecretDir = GetSecretDirectoryPath();
+// 		CString strFileName = _T("");
+// 		strFileName = strSecretDir + GD_STR_SSR_Local_Nat_Conf;
+// 
+// 		strCmd.Format(_T("/c %sadb -s %s%d pull \"%s\" \"%s\""),
+// 			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, GD_STR_SHADOWSOCKSR_CONF_PATH, strFileName);
+// 		ShellExecute(NULL, _T("open"), _T("cmd.exe"), strCmd.GetBuffer(), m_strEmulatorPath, SW_HIDE);
+// 
+// 		Sleep(1000);
+// 
+// 		if (IsFileExist(strFileName.GetBuffer()))
+// 		{
+// 			strCmd.Format(_T("/c %sadb -s %s%d shell \"cp %s data/data/in.zhaoj.shadowsocksr/ss-local-nat.conf\""),
+// 				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, GD_STR_SHADOWSOCKSR_CONF_PATH);
+// 			ShellExecute(NULL, _T("open"), _T("cmd.exe"), strCmd.GetBuffer(), m_strEmulatorPath, SW_HIDE);
+// 			
+// 			TCHAR tszServerAddr[SHORT_STRING_LEN] = { 0, };
+// 			GetVpnAddress(tszServerAddr, strFileName.GetBuffer());
+// 
+// 			CreateConfFiles(nGameNo);
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, _T(""), m_strEmulatorPath.GetBuffer());
+// 
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, _T("cd data/data/in.zhaoj.shadowsocksr && busybox nohup ./ss-local -c ss-local-nat.conf > /dev/null &"), m_strEmulatorPath.GetBuffer());
+// 			Sleep(1000);
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, _T("cd data/data/in.zhaoj.shadowsocksr && busybox nohup ./redsocks -c redsocks-nat.conf > /dev/null &"), m_strEmulatorPath.GetBuffer());
+// 			Sleep(1000);
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, _T("iptables -t nat -F"), m_strEmulatorPath.GetBuffer());
+// 			Sleep(1000);
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, _T("iptables -t nat -A OUTPUT -d 127.0.0.0/8 -j RETURN"), m_strEmulatorPath.GetBuffer());
+// 			Sleep(1000);
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, _T("iptables -t nat -A OUTPUT -d 10.0.0.0/8 -j RETURN"), m_strEmulatorPath.GetBuffer());
+// 			Sleep(1000);
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, _T("iptables -t nat -A OUTPUT -d 172.16.0.0/12 -j RETURN"), m_strEmulatorPath.GetBuffer());
+// 			Sleep(1000);
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, _T("iptables -t nat -A OUTPUT -d 192.168.0.0/16 -j RETURN"), m_strEmulatorPath.GetBuffer());
+// 			Sleep(1000);
+// 			strCmd.Format(_T("iptables -t nat -A OUTPUT -d %s -j RETURN"), tszServerAddr);
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, strCmd.GetBuffer(), m_strEmulatorPath.GetBuffer());
+// 			Sleep(1000);
+// 			AdbShellExecute(m_nEmulatorType, pClientInfo->dwPortNo, _T("iptables -t nat -A OUTPUT -p tcp -j REDIRECT --to-port 8123"), m_strEmulatorPath.GetBuffer());
+// 			Sleep(1000);
+// 
+// 			DeleteFile(strFileName);
+// 		}
+	}
+
+	return bExecuted;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////
+
+void CAutoManager::RecordSkillSetCharacName(char* szCharName)
+{
+	CString strAppPath = GetAppPath();
+	strAppPath.Append(_T("\\"));
+	strAppPath.Append(_T("spsetl.cfg"));
+	WCHAR wszName[MAX_PATH] = { 0, };
+	SF_Utf8ToUnicode(wszName, szCharName);
+
+	CStdioFile pLogFile;
+	pLogFile.Open(strAppPath, CFile::modeCreate | CFile::modeWrite | CFile::modeNoTruncate, NULL);
+	pLogFile.SeekToEnd();
+	pLogFile.WriteString(_T("##"));
+	pLogFile.WriteString(wszName);
+	pLogFile.WriteString(_T("**\r\n"));
+	pLogFile.Close();
+}
+
+BOOL CAutoManager::IsSkillSetCharacName(char* szName)
+{
+	BOOL bFound = FALSE;
+	CString strAppPath = GetAppPath();
+	strAppPath.Append(_T("\\"));
+	strAppPath.Append(_T("spsetl.cfg"));
+
+	WCHAR wszName[MAX_PATH] = { 0, };
+	SF_Utf8ToUnicode(wszName, szName);
+	CString strName;
+	strName.Format(_T("##%s**"), wszName);
+
+	CString strCharacList;
+	CStdioFile pLogFile;
+	if (pLogFile.Open(strAppPath, CFile::modeRead, NULL))
+	{
+		pLogFile.ReadString(strCharacList);
+		if (strCharacList.Find(strName) > -1)
+			bFound = TRUE;
+	}
+	pLogFile.Close();
+
+	return bFound;
+}
+
+void CAutoManager::AddAppLog(const TCHAR* szFormat, ...)
+{
+	//debugtestcode
+	/*CTime tmEnd = CTime::GetCurrentTime();
+	CString strTime;
+	strTime.Format(_T("[%d-%02d-%02d %02d:%02d:%02d]"), tmEnd.GetYear(), tmEnd.GetMonth(), tmEnd.GetDay(), tmEnd.GetHour(), tmEnd.GetMinute(), tmEnd.GetSecond());
+
+	TCHAR szMsg[MAX_LOG_LEN] = { 0, };
+	va_list va;
+
+	va_start(va, szFormat);
+	vswprintf_s(szMsg, MAX_LOG_LEN, szFormat, va);
+	va_end(va);
+
+	static BOOL bfirst = FALSE;
+	CString strAppPath = GetAppPath();
+	strAppPath.Append(_T("\\"));
+	strAppPath.Append(_T("Applog.txt"));
+	if (bfirst == FALSE)
+	{
+		bfirst = TRUE;
+		DeleteFile(strAppPath);
+	}
+	CStdioFile pLogFile;
+	pLogFile.Open(strAppPath, CFile::modeCreate | CFile::modeWrite | CFile::modeNoTruncate, NULL);
+	pLogFile.SeekToEnd();
+	strTime.Append(szMsg);
+	pLogFile.WriteString(strTime);
+	pLogFile.WriteString(_T("\r\n"));
+	pLogFile.Close();*/
+	
+}
+
+BOOL CAutoManager::ChangeContinent(int nGameNo, E_ContinentType nContinentType)
+{
+	BOOL bChange = FALSE;
+
+	try
+	{
+		CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+		if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+		{
+			CString strCmd;
+			CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+			CString strSecretDir = GetSecretDirectoryPath();
+			CString strFileName = _T("");
+
+			CString strXmlName;
+			gCryString(GD_STR_FORMAT_XML);
+			CString strCmdExe = _T("cmd.exe");
+			CString strOpen = _T("open");
+			CString strFormatXml = g_strGD_STR_FORMAT_XML;
+			strXmlName.Format(strFormatXml, GD_STR_GAME_PLAYER_FILE_NAME, nGameNo);
+			strFileName = strSecretDir + strXmlName;
+
+			gCryString(GD_STR_MAPLE_SHARED_PREFS_PATH);
+			CString strPrefPath = g_strGD_STR_MAPLE_SHARED_PREFS_PATH;
+			gCryString(GD_STR_PLAYERPREFS_FILE_NAME);
+			CString strPlayerPrefName = g_strGD_STR_PLAYERPREFS_FILE_NAME;
+
+			BOOL bFileExist = TRUE;
+			BOOL bChanged = FALSE;
+			if (IsAdbConnected(nGameNo))
+			{
+				DWORD dwFilePullTime = GetTickCount();
+				gCryString(GD_STR_PULL_XML);
+				CString strPullXML = g_strGD_STR_PULL_XML;
+				strCmd.Format(strPullXML,
+					g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strPrefPath.GetBuffer(), strPlayerPrefName.GetBuffer(), strFileName);
+				do
+				{
+					if (GetTickCount() - dwFilePullTime > 5 * 1000)
+					{
+						FILE* pFile = NULL;
+						if (_wfopen_s(&pFile, strFileName.GetBuffer(), _T("w+")) == 0)
+						{
+							char szHeader[MAX_STRING_LEN] = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name = \"Nation\"><string name=\"Language\">TWN</string>";
+							char szTail[MAX_STRING_LEN] = "</string></map>";
+							fwrite(szHeader, 1, strlen(szHeader), pFile);
+							fwrite(g_aryContinentPattern[nContinentType], 1, strlen(g_aryContinentPattern[nContinentType]), pFile);
+							fwrite(szTail, 1, strlen(szTail), pFile);
+							fclose(pFile);
+							bFileExist = FALSE;
+							bChanged = TRUE;
+						}
+					}
+					else
+					{
+						ShellExecute(NULL, strOpen, strCmdExe, strCmd, m_strEmulatorPath, SW_HIDE);
+					}
+					Sleep(1000);
+				} while (_taccess(strFileName.GetBuffer(), 0) != 0);
+			}
+
+			if(bFileExist)
+				bChanged = ChangeXmlNation(strFileName, nContinentType);
+
+			if (bChanged)
+			{
+				gCryString(GD_STR_PUSH_XML);
+				CString strPushXml = g_strGD_STR_PUSH_XML;
+				strCmd.Format(strPushXml,
+					g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strFileName, strPrefPath, strPlayerPrefName.GetBuffer());
+				ShellExecute(NULL, strOpen, strCmdExe, strCmd, m_strEmulatorPath, SW_HIDE);
+				Sleep(1000);
+			}
+			//DeleteFile(strFileName);
+			bChange = TRUE;
+		}
+	}
+	catch (CException*)
+	{
+		theMainDlg->AddUILog(nGameNo, _T("Failed to change location"));
+	}
+	return bChange;
+}
+
+BOOL GetGameAppInstalledPath(char* szLog, TCHAR* tszPath)
+{
+	BOOL bGet = FALSE;
+	char* szBegin = strstr(szLog, "package:");
+	if (szBegin)
+	{
+		szBegin += strlen("package:");
+		char* szEnd = strstr(szLog, "/base.apk");
+		if (szEnd)
+		{
+			*szEnd = '\0';
+			SF_Utf8ToUnicode(tszPath, szBegin);
+			bGet = TRUE;
+		}
+	}
+	return bGet;
+}
+
+BOOL CAutoManager::IsArmMode(int nGameNo)
+{
+	BOOL bArmMode = TRUE;
+
+	CString strLogDir = GetSecretDirectoryPath();
+	CString strLogPath = _T("");
+	static int nLogNo = 0;
+
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+
+	strLogPath.Format(_T("%s%d_.txt"), strLogDir, nLogNo);
+
+	gCryString(GD_STR_MAPLE_NAME);
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		CString strCmd;
+		CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+		CString strMapleName = g_strGD_STR_MAPLE_NAME;
+		gCryString(GD_STR_GET_APP_PATH_FORMAT);
+		CString strGetAppPath = g_strGD_STR_GET_APP_PATH_FORMAT;
+		strCmd.Format(strGetAppPath.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strMapleName.GetBuffer(), strLogPath);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(1000);
+
+		CFile file;
+		char szBuffer[MEDIUM_STRING_LEN] = { 0, };
+		if (file.Open(strLogPath, CFile::modeRead) == TRUE)
+		{
+			file.Read(szBuffer, sizeof(szBuffer));
+			file.Close();
+		}
+		TCHAR tszAppPath[MAX_STRING_LEN] = { 0, };
+		//SF_Utf8ToUnicode(tszAppPath, szBuffer);
+		//theMainDlg->AddUILog(nGameNo, tszAppPath);
+
+		memset(tszAppPath, 0, sizeof(tszAppPath));
+		GetGameAppInstalledPath(szBuffer, tszAppPath);
+		//theMainDlg->AddUILog(nGameNo, tszAppPath);
+
+		gCryString(GD_STR_GET_FILE_LIST_FORMAT);
+		CString strGetFileList = g_strGD_STR_GET_FILE_LIST_FORMAT;
+		strCmd.Format(strGetFileList.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, tszAppPath, strLogPath);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(1000);
+
+		memset(szBuffer, 0, sizeof(szBuffer));
+		if (file.Open(strLogPath, CFile::modeRead) == TRUE)
+		{
+			file.Read(szBuffer, sizeof(szBuffer));
+			file.Close();
+		}
+
+// 		memset(tszAppPath, 0, sizeof(tszAppPath));
+// 		SF_Utf8ToUnicode(tszAppPath, szBuffer);
+// 		theMainDlg->AddUILog(nGameNo, tszAppPath);
+
+		gCryString(GD_STR_ARM);
+		gCryString(GD_STR_X86);
+		if (strstr(szBuffer, g_strGD_STR_ARM) != NULL)
+		{
+			bArmMode = TRUE;
+		}
+		else if(strstr(szBuffer, g_strGD_STR_X86) != NULL)
+		{
+			bArmMode = FALSE;
+		}
+		DeleteFile(strLogPath);
+	}
+	return bArmMode;
+}
+
+void CAutoManager::EmulatorTouch(int nGameNo, int nResolutionX, int nResolutionY, int x, int y)
+{
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	if (x != 0 && y != 0 && nResolutionX != 0 && nResolutionY != 0)
+	{
+		int nOrgX, nOrgY;
+
+		int nRealXVal = nResolutionX;
+		int nRealYVal = nResolutionX * 9 / 16;
+		if (nRealYVal > nResolutionY)
+		{
+			nRealYVal = nResolutionX;
+			nRealXVal = nResolutionY * 16 / 9;
+		}
+
+		int nOffsetX = (nResolutionX - nRealXVal) / 2;
+		int nOffsetY = (nResolutionY - nRealYVal) / 2;
+
+		nOrgX = x * nRealXVal / GD_DEFAULT_RESOLUTION_X;
+		nOrgY = (y - 75) * nRealYVal / (GD_DEFAULT_RESOLUTION_Y - 150);
+
+		x = nOrgX + nOffsetX;
+		y = nOrgY + nOffsetY;
+
+		CString strCmd, strDeviceName;
+
+		CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+		if (pClientInfo != NULL)
+		{
+			strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+			gCryString(GD_STR_SHELL_INPUT_TAP);
+			CString strInputTap = g_strGD_STR_SHELL_INPUT_TAP;
+			strCmd.Format(strInputTap.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, x, y);
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			Sleep(1000);
+		}
+	}
+}
+
+void CAutoManager::GetScreenResolution(int nGameNo, int& nResolutionX, int& nResolutionY, int& nDensity)
+{
+	CString strTempDir = GetSecretDirectoryPath();
+	CString strResolutionPath = _T("");
+
+	strResolutionPath.Format(_T("%s\\res_%d.txt"), strTempDir, nGameNo);
+
+	CString strCmd, strDeviceName;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	if (pClientInfo != NULL)
+	{
+		strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+		strCmd.Format(_T("/c %sadb -s %s%d shell wm size > %s"),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strResolutionPath);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(500);
+
+		FILE* file = _tfopen(strResolutionPath, _T("r"));
+		if (file != NULL)
+		{
+			fscanf(file, "Physical size: %dx%d", &nResolutionX, &nResolutionY);
+			fclose(file);
+			file = NULL;
+		}
+		::DeleteFile(strResolutionPath);
+
+		strCmd.Format(_T("/c %sadb -s %s%d shell wm density > %s"),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strResolutionPath);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(500);
+
+		file = _tfopen(strResolutionPath, _T("r"));
+		if (file != NULL)
+		{
+			fscanf(file, "Physical density: %d", &nDensity);
+			fclose(file);
+		}
+		::DeleteFile(strResolutionPath);
+	}
+}
+
+void CAutoManager::CloseFaultMessage(int nGameNo)
+{
+	CString strCmd, strDeviceName;
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	if (pClientInfo != NULL)
+	{
+		strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+		gCryString(GD_STR_MAPLE_SHARED_PREFS_PATH);
+		CString strPrefPath = g_strGD_STR_MAPLE_SHARED_PREFS_PATH;
+		strCmd.Format(_T("/c %sadb -s %s%d shell rm \"%s/%s\""),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+			strPrefPath.GetBuffer(), GD_STR_GUEST_IGNORE_FILE_NAME);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(300);
+
+		strCmd.Format(_T("/c %sadb -s %s%d shell input keyevent 23"),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(300);
+
+		strCmd.Format(_T("/c %sadb -s %s%d shell input keyevent 23"),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(300);
+
+		strCmd.Format(_T("/c %sadb -s %s%d shell input keyevent 4"),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(300);
+	}
+}
+
+BOOL CAutoManager::PushSetting(int nGameNo, CString sFileName, BOOL bAdbConnnected)
+{
+	_VM_BEGIN_("PushSetting");
+
+	BOOL bPush = FALSE;
+	CString strCmd, strDeviceName;
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	gCryString(GD_STR_AUTO_WORK_PATH_UNICODE);
+	CString strAutoWorkPath = g_strGD_STR_AUTO_WORK_PATH_UNICODE;
+
+#if 1
+	gCryString(GD_STR_SETTING_DIRECTORY_NAME);
+	CopyFileToSharedFolder(nGameNo, sFileName.GetBuffer(), (LPTSTR)(LPCTSTR)g_strGD_STR_SETTING_DIRECTORY_NAME);
+	bPush = TRUE;
+#else
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+// 		gCryString(GD_STR_SHELL_MKDIR);
+// 		CString strShellMkdir = g_strGD_STR_SHELL_MKDIR;
+// 		strCmd.Format(strShellMkdir.GetBuffer(),
+// 			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+// 			strAutoWorkPath.GetBuffer());
+// 		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+// 		Sleep(1000);
+		/*if (bAdbConnnected == FALSE)
+		{
+			gCryString(GD_STR_SETTING_DIRECTORY_NAME);
+			CopyFileToSharedFolder(nGameNo, sFileName.GetBuffer(), (LPTSTR)(LPCTSTR)g_strGD_STR_SETTING_DIRECTORY_NAME);
+		}
+		else*/
+		{
+			gCryString(GD_STR_PUSH_SETTING_FORMAT);
+			gCryString(GD_STR_SETTING_DIRECTORY_NAME);
+			CString strSettingName = g_strGD_STR_SETTING_DIRECTORY_NAME;
+			CString strPushSettingFormat = g_strGD_STR_PUSH_SETTING_FORMAT;
+			strCmd.Format(strPushSettingFormat.GetBuffer(),
+				g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo,
+				sFileName, strAutoWorkPath.GetBuffer(), strSettingName.GetBuffer());
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+			CopyFileToSharedFolder(nGameNo, sFileName.GetBuffer(), (LPTSTR)(LPCTSTR)g_strGD_STR_SETTING_DIRECTORY_NAME);
+		}
+
+		bPush = TRUE;
+	}
+#endif
+
+	_VM_END_;
+	return bPush;
+}
+
+void CAutoManager::SetFixedPartyEnabled(int nGameNo, BOOL bFixedParty)
+{
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	pClientInfo->bFixedParty = bFixedParty;
+}
+
+BOOL CAutoManager::GetFixedPartyEnabled(int nGameNo)
+{
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	return pClientInfo->bFixedParty;
+}
+
+DWORD CAutoManager::GetExeCheckSum(BYTE* pbyResult)
+{
+	_VM_BEGIN_("GetExeCheckSum");
+	DWORD  dwCodeSection = 0, dwVirtualSize = 0;
+	DWORD  dwtvmSection = 0, dwtvmSize = 0;
+	DWORD dwLen = 0;
+
+	gCryString(GD_STR_CODE_SECTION_NAME);
+	gCryString(GD_STR_TVM_SECTION_NAME);
+	DWORD dwBaseAddr = GetCodeSectionAddress(NULL, dwCodeSection, dwVirtualSize, g_strGD_STR_CODE_SECTION_NAME);
+	GetCodeSectionAddress(NULL, dwtvmSection, dwtvmSize, g_strGD_STR_TVM_SECTION_NAME);
+	BYTE* pbyBuffer = NULL;
+	DWORD dwTotalSize = 0;
+	if (dwtvmSize > 0)
+	{
+		dwTotalSize = dwVirtualSize + dwtvmSize;
+		pbyBuffer = new BYTE[dwVirtualSize + dwtvmSize + 1];
+		memset(pbyBuffer, dwVirtualSize + dwtvmSize, 0);
+		memcpy(pbyBuffer, (LPVOID)dwCodeSection, dwVirtualSize);
+		memcpy(pbyBuffer + dwVirtualSize, (LPVOID)dwtvmSection, dwtvmSize);
+	}
+	else
+	{
+		dwTotalSize = dwVirtualSize;
+		pbyBuffer = new BYTE[dwVirtualSize + 1];
+		memset(pbyBuffer, dwVirtualSize, 0);
+		memcpy(pbyBuffer, (LPVOID)dwCodeSection, dwVirtualSize);
+	}
+
+	if (pbyBuffer)
+	{
+		md5_state_t state;
+		md5_byte_t digest[16];
+
+		md5_init(&state);
+		md5_append(&state, (const md5_byte_t *)pbyBuffer, dwTotalSize);
+		md5_finish(&state, digest);
+
+		memcpy(pbyResult, digest, 16);
+		dwLen = MD5_RESULT_LEN;
+	}
+
+	if (pbyBuffer)
+		delete[] pbyBuffer;
+	return dwLen;
+	_VM_END_;
+}
+
+DWORD CAutoManager::GetAuthModuleCheckSum(BYTE* pbyResult)
+{
+	_VM_BEGIN_("GetAuthModuleCheckSum");
+	DWORD  dwVirtualSize = 0;
+	DWORD  dwTvmVirtualSize = 0;
+	DWORD dwLen = 0;
+	DWORD dwTotalSize = 0;
+
+	gCryString(GD_STR_AUTH_ENGINE_FILE_UNICODE);
+	CString strAuthEngineName = g_strGD_STR_AUTH_ENGINE_FILE_UNICODE;
+
+	gCryString(GD_STR_CODE_SECTION_NAME);
+	gCryString(GD_STR_TVM_SECTION_NAME);
+	BYTE* pCodeSection = GetRelocatedSection(strAuthEngineName.GetBuffer(), dwVirtualSize, GD_MPROBASE_IMAGE_BASE, g_strGD_STR_CODE_SECTION_NAME);
+	BYTE* pTvmSection = GetRelocatedSection(strAuthEngineName.GetBuffer(), dwTvmVirtualSize, GD_MPROBASE_IMAGE_BASE, g_strGD_STR_TVM_SECTION_NAME);
+	
+	BYTE* pBuffer = NULL;
+	if (dwTvmVirtualSize > 0)
+	{
+		dwTotalSize = dwVirtualSize + dwTvmVirtualSize;
+		pBuffer = new BYTE[dwTotalSize + 1];
+		memset(pBuffer, 0, dwTotalSize + 1);
+		memcpy(pBuffer, pCodeSection, dwVirtualSize);
+		memcpy(pBuffer + dwVirtualSize, pTvmSection, dwTvmVirtualSize);
+	}
+	else
+	{
+		dwTotalSize = dwVirtualSize;
+		pBuffer = new BYTE[dwVirtualSize + 1];
+		memset(pBuffer, 0, dwVirtualSize + 1);
+		memcpy(pBuffer, pCodeSection, dwVirtualSize);
+	}
+
+	if (pBuffer)
+	{
+		md5_state_t state;
+		md5_byte_t digest[16];
+
+		md5_init(&state);
+		md5_append(&state, (const md5_byte_t *)pBuffer, dwTotalSize);
+		md5_finish(&state, digest);
+
+		memcpy(pbyResult, digest, 16);
+		dwLen = MD5_RESULT_LEN;
+		if (pBuffer)
+			delete[] pBuffer;
+		if (pCodeSection)
+			delete[] pCodeSection;
+		if (pTvmSection)
+			delete[] pTvmSection;
+	}
+	return dwLen;
+	_VM_END_;
+}
+
+DWORD CAutoManager::GetAuthFileCheckSum(BYTE *pbyResult)
+{
+	_VM_BEGIN_("GetAuthFileCheckSum");
+	DWORD dwLen = 0;
+	CString strAuthPath = GetAppFolderPath();
+	gCryString(GD_STR_AUTH_ENGINE_FILE_UNICODE);
+	CString strEngineFile = g_strGD_STR_AUTH_ENGINE_FILE_UNICODE;
+	strAuthPath.Append(strEngineFile);
+
+	HANDLE hModule = CreateFile(strAuthPath.GetBuffer(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+	if (hModule)
+	{
+		DWORD dwFileSize = GetFileSize(hModule, NULL);
+		BYTE* aryBuffer = new BYTE[dwFileSize + 1];
+		memset(aryBuffer, 0, dwFileSize + 1);
+		DWORD dwReadSize = 0;
+		ReadFile(hModule, (LPVOID)aryBuffer, dwFileSize, &dwReadSize, NULL);
+		if (dwReadSize > 0)
+		{
+			md5_state_t state;
+			md5_byte_t digest[MD5_RESULT_LEN];
+
+			md5_init(&state);
+			md5_append(&state, (const md5_byte_t *)aryBuffer, dwReadSize);
+			md5_finish(&state, digest);
+
+			memcpy(pbyResult, digest, MD5_RESULT_LEN);
+			dwLen = MD5_RESULT_LEN;
+		}
+		delete[] aryBuffer;
+		CloseHandle(hModule);
+	}
+
+	return dwLen;
+	_VM_END_;
+}
+
+DWORD CAutoManager::GetExeFileCheckSum(BYTE *pbyResult)
+{
+	_VM_BEGIN_("GetExeFileCheckSum");
+	DWORD dwLen = 0;
+	TCHAR tszModuleName[MAX_PATH] = { 0, };
+	::GetModuleFileName(NULL, tszModuleName, MAX_PATH);
+
+	HANDLE hModule = CreateFile(tszModuleName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+	if (hModule)
+	{
+		DWORD dwFileSize = GetFileSize(hModule, NULL);
+		BYTE* aryBuffer = new BYTE[dwFileSize + 1];
+		memset(aryBuffer, 0, dwFileSize + 1);
+		DWORD dwReadSize = 0;
+		ReadFile(hModule, (LPVOID)aryBuffer, dwFileSize, &dwReadSize, NULL);
+		if (dwReadSize > 0)
+		{
+			md5_state_t state;
+			md5_byte_t digest[MD5_RESULT_LEN];
+
+			md5_init(&state);
+			md5_append(&state, (const md5_byte_t *)aryBuffer, dwReadSize);
+			md5_finish(&state, digest);
+
+			memcpy(pbyResult, digest, MD5_RESULT_LEN);
+			dwLen = MD5_RESULT_LEN;
+		}
+		delete[] aryBuffer;
+		CloseHandle(hModule);
+	}
+
+	return dwLen;
+	_VM_END_;
+}
+
+int CAutoManager::GetFirstAuthorizedEmul(int nCurEmulNo/*=-1*/)
+{
+	_VM_BEGIN_("GetFirstAuthorizedEmul");
+	int nEmulIdx = -1;
+	CLIENT_INFO* pClientInfo = NULL;
+	PACCOUNT_INFO pCurAccountInfo = NULL;
+	if (nCurEmulNo > -1)
+		pCurAccountInfo = theMainDlg->GetAccountInfo(nCurEmulNo);
+
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pInfo = *itor;
+		if(pInfo->nNo == nCurEmulNo) continue;
+
+		if (pInfo != NULL && pInfo->dwClientSocket)
+		{
+			if (nCurEmulNo > -1)
+			{
+				PACCOUNT_INFO pAccountInfo = theMainDlg->GetAccountInfo(pInfo->nNo);
+				if (_strcmpi(pCurAccountInfo->szAccount, pAccountInfo->szAccount) == 0)
+				{
+					nEmulIdx = pInfo->nNo;
+					break;
+				}
+			}
+			else
+			{
+				nEmulIdx = pInfo->nNo;
+				break;
+			}
+		}
+	}
+
+	return nEmulIdx;
+
+	_VM_END_;
+}
+
+BOOL CAutoManager::IsSSRVpnRunning(int nGameNo)
+{
+	BOOL bRunning = FALSE;
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	if (GetSocket(nGameNo) && pClientInfo->bExecutedSSRVpn)
+	{
+		CString strEmulPath = GetEmulatorPath();
+		CEmulater momoEmul(strEmulPath.GetBuffer(), _T("adb"), NULL);
+		if (momoEmul.CheckAppService(pClientInfo->dwPortNo, GD_STR_SSR_PACKAGE_NAME, GD_STR_SSR_CHK_PACKAGE, TRUE))
+			bRunning = TRUE;
+	}
+	else
+		bRunning = TRUE;
+	return bRunning;
+}
+
+BOOL CAutoManager::CheckEngineFileExist(int nGameNo)
+{
+	BOOL bExist = TRUE;
+#if 0
+	CString strLogDir = GetSecretDirectoryPath();
+	CString strLogPath = _T("");
+	static int nLogNo = 0;
+
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+
+	strLogPath.Format(_T("%s%dEN_.txt"), strLogDir, nLogNo);
+
+	gCryString(GD_STR_MAPLE_NAME);
+	CLIENT_INFO* pClientInfo = GetClientInfo(nGameNo);
+	if (m_strEmulatorPath.IsEmpty() == FALSE && pClientInfo != NULL)
+	{
+		CString strCmd;
+		CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+		CString strMapleName = g_strGD_STR_MAPLE_NAME;
+		gCryString(GD_STR_GET_APP_PATH_FORMAT);
+		CString strGetAppPath = g_strGD_STR_GET_APP_PATH_FORMAT;
+		strCmd.Format(strGetAppPath.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, strMapleName.GetBuffer(), strLogPath);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(1000);
+
+		CFile file;
+		char szBuffer[MAX_STRING_LEN] = { 0, };
+		if (file.Open(strLogPath, CFile::modeRead) == TRUE)
+		{
+			file.Read(szBuffer, sizeof(szBuffer));
+			file.Close();
+		}
+		TCHAR tszAppPath[MAX_STRING_LEN] = { 0, };
+		//SF_Utf8ToUnicode(tszAppPath, szBuffer);
+		//theMainDlg->AddUILog(nGameNo, tszAppPath);
+
+		memset(tszAppPath, 0, sizeof(tszAppPath));
+		GetGameAppInstalledPath(szBuffer, tszAppPath);
+		//theMainDlg->AddUILog(nGameNo, tszAppPath);
+
+		gCryString(GD_STR_GET_FILE_LIST_FORMAT);
+		CString strGetFileList = g_strGD_STR_GET_FILE_LIST_FORMAT;
+		strCmd.Format(strGetFileList.GetBuffer(),
+			g_aryAdbPrefix[m_nEmulatorType], strDeviceName, pClientInfo->dwPortNo, tszAppPath, strLogPath);
+		ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+		Sleep(1000);
+
+		memset(szBuffer, 0, sizeof(szBuffer));
+		if (file.Open(strLogPath, CFile::modeRead) == TRUE)
+		{
+			file.Read(szBuffer, sizeof(szBuffer));
+			file.Close();
+		}
+
+		// 		memset(tszAppPath, 0, sizeof(tszAppPath));
+		// 		SF_Utf8ToUnicode(tszAppPath, szBuffer);
+		// 		theMainDlg->AddUILog(nGameNo, tszAppPath);
+
+		gCryString(GD_STR_AUTO_ENGINE_FILE_UNICODE);
+		gCryString(GD_STR_GAME_HOOK_FILE_UNICODE);
+		char szLibmain[MEDIUM_STRING_LEN] = { 0, };
+		char szLibmain2[MEDIUM_STRING_LEN] = { 0, };
+		SF_UnicodeToUtf8(szLibmain, (LPTSTR)(LPCTSTR)g_strGD_STR_AUTO_ENGINE_FILE_UNICODE);
+		SF_UnicodeToUtf8(szLibmain2, (LPTSTR)(LPCTSTR)g_strGD_STR_GAME_HOOK_FILE_UNICODE);
+
+		if (strstr(szBuffer, szLibmain) != NULL && strstr(szBuffer, szLibmain2) != NULL)
+			bExist = TRUE;
+		DeleteFile(strLogPath);
+	}
+#endif
+	return bExist;
+}
+
+BOOL CAutoManager::SaveFileToSharedFolder(int nGameNo, void* pBuffer, int nSize, TCHAR* szFileName)
+{
+	BOOL bSave = FALSE;
+	CString strSharedPath = GetMomoSharedFolderPath(nGameNo);
+	if (strSharedPath.IsEmpty() == FALSE)
+	{
+		CString strDstFilePath;
+		if (strSharedPath.Find(GD_STR_MPRO_SHARED_FOLDER) > -1)
+		{
+			strDstFilePath = strSharedPath;
+		}
+		else
+		{
+			strDstFilePath.Format(_T("%s\\%d"), strSharedPath, nGameNo);
+			if (_taccess(strDstFilePath, 6) == -1)
+				::CreateDirectory(strDstFilePath, NULL);
+		}
+		strDstFilePath += _T("\\");
+		strDstFilePath += szFileName;
+
+		FILE* file = _tfopen(strDstFilePath, _T("wb"));
+		if (file != NULL)
+		{
+			fwrite(pBuffer, nSize, 1, file);
+			fclose(file);
+			bSave = TRUE;
+		}
+	}
+
+	return bSave;
+}
+
+BOOL CAutoManager::CopyFileToSharedFolder(int nGameNo, TCHAR* szSrcFileName, TCHAR* szDstFileName)
+{
+	BOOL bCopy = FALSE;
+	CString strSharedPath = GetMomoSharedFolderPath(nGameNo);
+
+	if (_taccess(strSharedPath, 6) == -1)
+		::CreateDirectory(strSharedPath, NULL);
+
+	if (strSharedPath.IsEmpty() == FALSE)
+	{
+		CString strDstFilePath;
+		if (strSharedPath.Find(GD_STR_MPRO_SHARED_FOLDER) > -1)
+		{
+			strDstFilePath = strSharedPath;
+		}
+		else
+		{
+			strDstFilePath.Format(_T("%s\\%d"), strSharedPath, nGameNo);
+			if (_taccess(strDstFilePath, 6) == -1)
+				::CreateDirectory(strDstFilePath, NULL);
+		}
+		strDstFilePath += _T("\\");
+		strDstFilePath += szDstFileName;
+
+		theMainDlg->AddDebugTraceLog(nGameNo, -1, strDstFilePath.GetBuffer());
+
+		bCopy = ::CopyFile(szSrcFileName, strDstFilePath, FALSE);
+	}
+
+	return bCopy;
+}
+
+CString CAutoManager::GetServerAssetVersion()
+{
+	CString strVersion;
+	CString strSharedPath = GetMomoSharedFolderPath(0, TRUE);
+	CString strVersionXML = strSharedPath;
+	strVersionXML.Append(_T("\\version.xml"));
+	URLDownloadToFile(NULL, GD_STR_ASSET_VERSION_DOWNLOAD_URL, strVersionXML.GetBuffer(), 0, NULL);
+
+	tinyxml2::XMLDocument m_xmlDocument;
+	tinyxml2::XMLElement *m_pNode;
+
+	tinyxml2::XMLError m_error = m_xmlDocument.LoadFile(strVersionXML.GetBuffer());
+	if (tinyxml2::XML_SUCCESS == m_error)
+	{
+		m_pNode = m_xmlDocument.FirstChildElement("MarketVersion");
+		if (m_pNode)
+		{
+			tinyxml2::XMLElement *pGooglePlay = m_pNode->FirstChildElement("GooglePlay");
+			if (pGooglePlay)
+			{
+				tinyxml2::XMLElement *pApplication = pGooglePlay->FirstChildElement("Application");
+				if (pApplication)
+				{
+					tinyxml2::XMLElement* pRelease = pApplication->FirstChildElement("Release");
+					if (pRelease)
+					{
+						char* szText = (char*)pRelease->Attribute("ResourceURL");
+						char *szSlash = strrchr(szText, '/');
+						if (szSlash)
+						{
+							*szSlash = '\0';
+							szSlash = strrchr(szText, '/');
+							szSlash++;
+							strVersion.Format(_T("%S"), szSlash);
+						}
+					}
+				}
+			}
+		}
+	}
+	DeleteFile(strVersionXML);
+	return strVersion;
+}
+
+CString CAutoManager::GetOrgAssetVersion()
+{
+	CString strSharedPath = GetMomoSharedFolderPath(0, TRUE);
+	strSharedPath.Append(_T("\\version.ini"));
+	TCHAR tszVersion[MAX_PATH] = { 0, };
+	GetPrivateProfileString(_T("AssetInformation"), _T("AssetBundleVersion"), _T("NoFile"), tszVersion, MAX_PATH, strSharedPath);
+	CString strVersion = tszVersion;
+	return strVersion;
+}
+
+void CAutoManager::SetAssetVersion(CString strVersion)
+{
+	CString strSharedPath = GetMomoSharedFolderPath(0, TRUE);
+	strSharedPath.Append(_T("\\version.ini"));
+	WritePrivateProfileString(_T("AssetInformation"), _T("AssetBundleVersion"), strVersion, strSharedPath);
+}
+
+BOOL CAutoManager::DownloadGameResourceFiles(CString strVersion)
+{
+	CString strSharedPath = GetMomoSharedFolderPath(0, TRUE);
+	CString strAssetTablePath = strSharedPath;
+	CString strAssetDataPath = strSharedPath;
+	strAssetTablePath.Append(_T("\\AssetBundle_table.xml"));
+	strAssetDataPath.Append(_T("\\AssetBundle.xml"));
+	CString strTableUrl, strDataUrl;
+	strTableUrl.Format(GD_STR_ASSET_BUNDLE_TABLE_DOWNLOAD_URL, strVersion);
+	strDataUrl.Format(GD_STR_ASSET_BUNDLE_DATA_DOWNLOAD_URL, strVersion);
+	int nTableRet = URLDownloadToFile(NULL, strTableUrl, strAssetTablePath.GetBuffer(), 0, NULL);
+	int nDataRet = URLDownloadToFile(NULL, strDataUrl, strAssetDataPath.GetBuffer(), 0, NULL);
+	if (nTableRet != S_OK || nDataRet != S_OK)
+		return FALSE;
+	return TRUE;
+}
+
+CString CAutoManager::GetMomoSharedFolderPath(int nGameNo, BOOL bOnlyMisc/*=FALSE*/)
+{
+	/*if (theMainDlg->GetSettingInfo()->aryShareFolderName[nGameNo][0])
+	{
+		if (bOnlyMisc)
+			return GD_STR_MPRO_SHARED_FOLDER;
+		else
+		{
+			CString strAppPath;
+			strAppPath.Format(_T("%s\\%s"), GD_STR_MPRO_SHARED_FOLDER, theMainDlg->GetSettingInfo()->aryShareFolderName[nGameNo]);
+			return strAppPath;
+		}
+	}*/
+	if (nGameNo < 0)
+		nGameNo = 0;
+	CString strSharedPath;
+	CString strEmulPath = GetEmulatorPath();
+	CString strTemp;
+	strTemp.Format(_T("\\vms\\config\\leidian%d.config"), nGameNo + 1);
+	strEmulPath.Append(strTemp);
+
+	FILE* fStream;
+	errno_t errCode = _tfopen_s(&fStream, strEmulPath, _T("r, ccs=Utf-8"));
+	if (ERROR_SUCCESS != errCode)
+		return strSharedPath;
+	CStdioFile pFile(fStream);
+
+	CString strLine;
+	while (true)
+	{
+		if (!pFile.ReadString(strLine))
+			break;
+		int nPosition = strLine.Find(GD_STR_SHARED_MISC_FOLDER);
+		if (nPosition > -1)
+		{
+			nPosition += _tcslen(GD_STR_SHARED_MISC_FOLDER);
+			int nStartPos = strLine.Find(_T(":/"), nPosition);
+			if(nStartPos < 0)
+				nStartPos = strLine.Find(_T(":\\"), nPosition);
+			if (nStartPos >= 0)
+			{
+				nStartPos = nStartPos - 1;
+				int nEndPos = strLine.Find(_T("\""), nStartPos);
+				if (nEndPos)
+				{
+					strSharedPath = strLine.Mid(nStartPos, nEndPos - nStartPos);
+					break;
+				}
+			}
+		}
+	}
+
+	if (strSharedPath.IsEmpty())
+	{
+		strSharedPath = GetEmulSharedFolder(m_nEmulatorType, bOnlyMisc);
+	}
+	else
+	{
+		if (bOnlyMisc == FALSE)
+		{
+			strSharedPath.Append(_T("/"));
+			strSharedPath.Append(GD_STR_EMUL_SHARED_FOLDER);
+		}
+	}
+	strSharedPath.Replace(_T("/"), _T("\\"));
+	pFile.Close();
+
+	return strSharedPath;
+}
+
+void CAutoManager::SetSysVMDKStandard(int nGameNo)
+{
+	if (nGameNo < 0)
+		nGameNo = 0;
+	CString strSharedPath;
+	CString strEmulPath = GetEmulatorPath();
+	CString strTemp;
+	strTemp.Format(_T("\\vms\\config\\leidian%d.config"), nGameNo + 1);
+	strEmulPath.Append(strTemp);
+
+	FILE* fStream, * fStream2;
+	errno_t errCode = _tfopen_s(&fStream, strEmulPath, _T("r, ccs=Utf-8"));
+	if (ERROR_SUCCESS != errCode)
+		return;
+	CopyFile(strEmulPath, strEmulPath + _T(".bak"), FALSE);
+	_tfopen_s(&fStream2, strEmulPath + _T(".bak"), _T("w, ccs=Utf-8"));
+	CStdioFile pFile(fStream);
+	CStdioFile pFile2(fStream2);
+	pFile2.SeekToBegin();
+
+	CString strLine;
+	while (true)
+	{
+		if (!pFile.ReadString(strLine))
+			break;
+		if (strLine.Find(_T("basicSettings.standaloneSysVmdk")) > -1)
+		{
+			CString strNewLine;
+			strNewLine.Format(L"    \"basicSettings.standaloneSysVmdk\": true,\n");
+			pFile2.WriteString(strNewLine);
+		}
+		else
+		{
+			pFile2.WriteString(strLine + L"\n");
+		}
+	}
+
+	pFile.Close();
+	pFile2.Close();
+	DeleteFile(strEmulPath);
+	CopyFile(strEmulPath + _T(".bak"), strEmulPath, FALSE);
+	DeleteFile(strEmulPath + _T(".bak"));
+}
+
+void CAutoManager::SetMomoSharedFolder(int nGameNo, TCHAR* tszFolderName)
+{
+	if (nGameNo < 0)
+		nGameNo = 0;
+	CString strSharedPath;
+	CString strEmulPath = GetEmulatorPath();
+	CString strTemp;
+	strTemp.Format(_T("\\vms\\config\\leidian%d.config"), nGameNo + 1);
+	strEmulPath.Append(strTemp);
+
+	FILE *fStream, *fStream2;
+	errno_t errCode = _tfopen_s(&fStream, strEmulPath, _T("r, ccs=Utf-8"));
+	if (ERROR_SUCCESS != errCode)
+		return;
+	CopyFile(strEmulPath, strEmulPath + _T(".bak"), FALSE);
+	_tfopen_s(&fStream2, strEmulPath + _T(".bak"), _T("w, ccs=Utf-8"));
+	CStdioFile pFile(fStream);
+	CStdioFile pFile2(fStream2);
+	pFile2.SeekToBegin();
+
+	CString strLine;
+	while (true)
+	{
+		if (!pFile.ReadString(strLine))
+			break;
+		if (strLine.Find(GD_STR_SHARED_PICTURE_FOLDER) > -1)
+		{
+			CString strNewLine;
+			strNewLine.Format(L"    \"statusSettings.sharedPictures\": \"%s\",\n", tszFolderName);
+			strNewLine.Replace(_T("\\"), _T("/"));
+			pFile2.WriteString(strNewLine);
+		}
+		else
+		{
+			pFile2.WriteString(strLine + L"\n");
+		}
+	}
+
+	pFile.Close();
+	pFile2.Close();
+	DeleteFile(strEmulPath);
+	CopyFile(strEmulPath + _T(".bak"), strEmulPath, FALSE);
+	DeleteFile(strEmulPath + _T(".bak"));
+}
+
+BOOL CALLBACK CloseNoxFrameWindow(HWND hwCurHwnd, LPARAM param)
+{
+	DWORD dwCurPid = 0;
+	TCHAR tszWndClass[MAX_PATH] = { 0, };
+
+	::GetClassName(hwCurHwnd, tszWndClass, MAX_PATH);
+	if (_tcscmp(tszWndClass, _T("Qt5QWindowToolSaveBits")) == 0)
+	{
+		ShowWindow(hwCurHwnd, FALSE);
+		return FALSE;
+	}
+
+	return TRUE;
+}
+
+void CAutoManager::AutoSortEmulWindow()
+{
+	if (GetEmulatorType() == e_EmulatorType_Momo)
+	{
+		CString strEmulPath = GetEmulatorPath();
+		if (!strEmulPath.IsEmpty())
+		{
+			CString strOpen = _T("open");
+			CString strCmdExe = _T("cmd.exe");
+			gCryString(GD_STR_ADB_AUTO_SORT);
+			CString strCmd = g_strGD_STR_ADB_AUTO_SORT;
+			ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, strEmulPath, SW_HIDE);
+			Sleep(1000);
+		}
+	}
+	else if(GetEmulatorType() == e_EmulatorType_Nox)
+	{
+		EnumWindows(CloseNoxFrameWindow, NULL);
+
+		PSETTING_INFO pSetting = theMainDlg->GetSettingInfo();
+		int nCellCount = pSetting->dwSortWndCnt;
+		if (nCellCount == 0)
+			nCellCount = 3;
+
+		int nIdx = 0;
+		int nWindowXSize = GetSystemMetrics(SM_CXSCREEN);
+		int nCellSizeX = nWindowXSize / nCellCount;
+		static int nCellSizeY = 0;
+		for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+		{
+			CLIENT_INFO* pClientInfo = *itor;
+			if (pClientInfo != NULL)
+			{
+				if (pClientInfo->hWndEmulater && IsAdbConnected(pClientInfo->nNo))
+				{
+					if (nCellSizeY == 0)
+					{
+						RECT rcEmul;
+						::GetWindowRect(pClientInfo->hWndEmulater, &rcEmul);
+						if(rcEmul.right - rcEmul.left > 0)
+							nCellSizeY = nCellSizeX * (rcEmul.bottom - rcEmul.top) / (rcEmul.right - rcEmul.left);
+					}
+
+					if (nCellSizeY > 0)
+					{
+						int nXPos = nIdx % nCellCount * nCellSizeX;
+						int nYPos = nIdx / nCellCount * nCellSizeY;
+						MoveWindow(pClientInfo->hWndEmulater, nXPos, nYPos, nCellSizeX, nCellSizeY, FALSE);
+					}
+					nIdx++;
+				}
+			}
+		}
+	}
+}
+
+void CAutoManager::ExecuteAdbCommand(int nGameNo, TCHAR* tszCmd)
+{
+	CString strOpen = _T("open");
+	CString strCmdExe = _T("cmd.exe");
+	CString strCmd;
+
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	if (pClientInfo == NULL)
+		return;
+
+	CString strDeviceName = GetCorrectDeviceName(pClientInfo->dwPortNo);
+
+	strCmd.Format(_T("/c %sadb -s %s%d %s"),
+		g_aryAdbPrefix[GetEmulatorType()], strDeviceName, pClientInfo->dwPortNo, tszCmd);
+
+	ShellExecute(NULL, strOpen.GetBuffer(), strCmdExe.GetBuffer(), strCmd, m_strEmulatorPath, SW_HIDE);
+}
+
+void CAutoManager::ExecuteAdbCommandShared(TCHAR* tszCmd)
+{
+	CString strCmd;
+	strCmd.Format(_T("/c adb %s"), tszCmd);
+
+	ShellExecute(NULL, _T("open"), _T("cmd.exe"), strCmd, m_strEmulatorPath, SW_HIDE);
+}
+
+void CAutoManager::TryReconnectAdb(int nGameNo, BOOL bFast/*=FALSE*/)
+{
+	CString strCmd;
+	strCmd.Format(_T(" connect 127.0.0.1:%d"), 5557 + nGameNo * 2);
+	ExecuteAdbCommandShared(strCmd.GetBuffer());
+	if(bFast)
+		Sleep(1000);
+	else
+		Sleep(5000);
+
+	if (IsAdbConnected(nGameNo) == FALSE)
+	{
+		strCmd.Format(_T(" connect emulator-%d"), 5556 + nGameNo * 2);
+		ExecuteAdbCommandShared(strCmd.GetBuffer());
+		if (bFast)
+			Sleep(1000);
+		else
+			Sleep(5000);
+	}
+}
+
+BOOL CAutoManager::IsGameAccountBlocked(int nGameNo)
+{
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	return pClientInfo->bIsBlocked;
+}
+
+void CAutoManager::InputTouchTap(PBasePacket pPacket)
+{
+	PCLIENT_INFO pClientInfo = GetClientInfo(pPacket->nEmulNo);
+	CEmulater momoEmul(m_strEmulatorPath.GetBuffer(), _T("adb"), NULL);
+	int nOffsetY = pPacket->dwAdditonalData & 0xFFFF;
+	int nOffsetX = pPacket->dwAdditonalData >> 16;
+	/*int nCount = (int)pPacket->qwAddtionalData2;
+	if (nCount == 0)
+		nCount = 1;*/
+	/*for (int i = 0; i < nCount; i++)
+	{*/
+	momoEmul.InputTouch(pClientInfo->dwPortNo, nOffsetX, nOffsetY, pPacket->qwAddtionalData2);
+
+		/*Sleep(1500);
+	}*/
+}
+
+void CAutoManager::InputTouchTap(int nGameNo, DWORD nOffsetX, DWORD nOffsetY)
+{
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	CEmulater momoEmul(m_strEmulatorPath.GetBuffer(), _T("adb"), NULL);
+	momoEmul.InputTouch(pClientInfo->dwPortNo, nOffsetX, nOffsetY);
+}
+
+void CAutoManager::InputSwipe(int nGameNo, DWORD x1, DWORD y1, DWORD x2, DWORD y2)
+{
+	CString strCmd;
+	strCmd.Format(_T(" shell input swipe %d %d %d %d"), x1, y1, x2, y2);
+	ExecuteAdbCommand(nGameNo, strCmd.GetBuffer());
+}
+
+void CAutoManager::InputKeyEvent(int nGameNo, DWORD dwKeyEvent)
+{
+	CString strCmd;
+	strCmd.Format(_T(" shell input keyevent %d"), dwKeyEvent);
+	ExecuteAdbCommand(nGameNo, strCmd.GetBuffer());
+}
+
+BOOL CAutoManager::IsAliveClient(int nGameNo)
+{
+	BOOL bAlive = FALSE;
+	PCLIENT_INFO pClientInfo = GetClientInfo(nGameNo);
+	if(pClientInfo)
+		bAlive = pClientInfo->dwClientSocket != 0;
+
+	return bAlive;
+}
+
+int CAutoManager::GetAliveClientCount()
+{
+	int nCnt = 0;
+	for (vector<CLIENT_INFO*>::iterator itor = m_aryClientInfo.begin(); itor != m_aryClientInfo.end(); itor++)
+	{
+		CLIENT_INFO* pInfo = *itor;
+		if (pInfo->dwClientSocket != 0)
+			nCnt++;
+	}
+
+	return nCnt;
+}
